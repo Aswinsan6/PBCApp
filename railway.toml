@@ -1,0 +1,15 @@
+# Railway backend deployment config
+[build]
+  builder = "NIXPACKS"
+  buildCommand = "dotnet publish -c Release -o out"
+  watchPatterns = ["**/*.cs", "*.csproj"]
+
+[deploy]
+  startCommand = "dotnet out/PBCApp.dll"
+  restartPolicyType = "ON_FAILURE"
+  restartPolicyMaxRetries = 10
+
+[environments.production.variables]
+  ASPNETCORE_ENVIRONMENT = "Production"
+  DATABASE_PROVIDER = "PostgreSQL"
+  ASPNETCORE_URLS = "http://0.0.0.0:${{PORT}}"

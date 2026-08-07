@@ -1,0 +1,217 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
+using PBCApp.Data;
+using PBCApp.Middleware;
+using PBCApp.Models;
+using PBCApp.Services;
+using Serilog;
+
+// ── Serilog ────────────────────────────────────────────────────────────────────
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.File("logs/pbc-.log", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog();
+
+// ── Database (SQL Server locally, PostgreSQL in production via DATABASE_PROVIDER env) ──
+var dbProvider = Environment.GetEnvironmentVariable("DATABASE_PROVIDER") ?? "SqlServer";
+var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection");
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+{
+    if (dbProvider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase))
+        options.UseNpgsql(connectionString,
+            o => o.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null));
+    else
+        options.UseSqlServer(connectionString,
+            o => o.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null));
+});
+
+// ── Identity ───────────────────────────────────────────────────────────────────
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = false;
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
+
+// ── JWT Authentication ─────────────────────────────────────────────────────────
+var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+var secretKey = jwtSettings["SecretKey"]!;
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtSettings["Issuer"],
+        ValidAudience = jwtSettings["Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
+        ClockSkew = TimeSpan.Zero
+    };
+});
+
+builder.Services.AddAuthorization();
+
+// ── CORS ───────────────────────────────────────────────────────────────────────
+var allowedOrigins = new[]
+{
+    "http://localhost:4200",
+    "https://localhost:4200",
+    builder.Configuration["AllowedOrigins"] ?? "",
+    Environment.GetEnvironmentVariable("FRONTEND_URL") ?? ""
+}.Where(o => !string.IsNullOrEmpty(o)).ToArray();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("PBCPolicy", policy =>
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials());
+});
+
+// ── Controllers & JSON ────────────────────────────────────────────────────────
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+    });
+
+// ── Swagger ────────────────────────────────────────────────────────────────────
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "PBC Management System API",
+        Version = "v1",
+        Description = "Pollachi Basketball Club – Full Club Management REST API"
+    });
+
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter your JWT token. Example: Bearer {token}"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            []
+        }
+    });
+});
+
+// ── Application Services ───────────────────────────────────────────────────────
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IPlayerService, PlayerService>();
+builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+builder.Services.AddScoped<IFeeService, FeeService>();
+builder.Services.AddScoped<IExpenseService, ExpenseService>();
+builder.Services.AddScoped<ITournamentService, TournamentService>();
+builder.Services.AddScoped<IMatchService, MatchService>();
+builder.Services.AddScoped<IJerseyService, JerseyService>();
+builder.Services.AddScoped<IEquipmentService, EquipmentService>();
+builder.Services.AddScoped<ISponsorService, SponsorService>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IGoogleDriveService, GoogleDriveService>();
+
+// ── Build ──────────────────────────────────────────────────────────────────────
+var app = builder.Build();
+
+// ── Middleware Pipeline ────────────────────────────────────────────────────────
+app.UseMiddleware<GlobalExceptionMiddleware>();
+
+// Swagger available in all environments (secured in prod by auth if needed)
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "PBC API v1");
+    c.RoutePrefix = "swagger";
+});
+
+// CORS must be BEFORE HttpsRedirection, Authentication, and Authorization
+app.UseCors("PBCPolicy");
+
+// Only redirect to HTTPS in production — in dev, Angular calls HTTP directly
+if (!app.Environment.IsDevelopment())
+    app.UseHttpsRedirection();
+
+app.UseStaticFiles();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+
+// ── Ensure Upload Directories ──────────────────────────────────────────────────
+var webRoot = app.Services.GetRequiredService<IWebHostEnvironment>().WebRootPath;
+if (!string.IsNullOrEmpty(webRoot))
+{
+    foreach (var dir in new[] { "uploads/players", "uploads/bills", "uploads/reports", "uploads/sponsors" })
+        Directory.CreateDirectory(Path.Combine(webRoot, dir));
+}
+
+// ── Seed Identity Roles & Database ────────────────────────────────────────────
+using (var scope = app.Services.CreateScope())
+{
+    // 1. Always run migrations first — creates the DB if it doesn't exist
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+
+    // 2. Seed roles
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    foreach (var role in Enum.GetNames<UserRole>())
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+            await roleManager.CreateAsync(new IdentityRole(role));
+    }
+
+    // 3. Seed default admin account
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    const string adminEmail = "admin@pbc.com";
+    if (await userManager.FindByEmailAsync(adminEmail) == null)
+    {
+        var adminUser = new ApplicationUser
+        {
+            FullName = "PBC Administrator",
+            Email = adminEmail,
+            UserName = adminEmail,
+            Role = UserRole.Admin,
+            IsActive = true
+        };
+        var result = await userManager.CreateAsync(adminUser, "Admin@1234");
+        if (result.Succeeded)
+            await userManager.AddToRoleAsync(adminUser, UserRole.Admin.ToString());
+    }
+}
+
+app.Run();

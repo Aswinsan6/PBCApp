@@ -1,0 +1,15 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+logs/
+*.log
+
+# Angular
+pbc-ui/node_modules/
+pbc-ui/dist/
+pbc-ui/.angular/
+
+# Secrets
+appsettings.Development.json

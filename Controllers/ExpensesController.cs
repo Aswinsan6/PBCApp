@@ -1,0 +1,49 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using PBCApp.DTOs;
+using PBCApp.Middleware;
+using PBCApp.Services;
+
+namespace PBCApp.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public class ExpensesController(IExpenseService expenseService) : ControllerBase
+{
+    [HttpGet]
+    public async Task<IActionResult> GetAll([FromQuery] DateOnly? from, [FromQuery] DateOnly? to)
+    {
+        var expenses = await expenseService.GetAllAsync(from, to);
+        return Ok(ApiResponse<List<ExpenseResponse>>.Ok(expenses));
+    }
+
+    [HttpGet("summary/{year:int}")]
+    public async Task<IActionResult> GetSummary(int year)
+    {
+        var summary = await expenseService.GetSummaryAsync(year);
+        return Ok(ApiResponse<ExpenseSummaryResponse>.Ok(summary));
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> Create([FromBody] CreateExpenseRequest request)
+    {
+        var expense = await expenseService.CreateAsync(request, User.GetUserId());
+        return CreatedAtAction(nameof(GetAll),
+            ApiResponse<ExpenseResponse>.Ok(expense, "Expense recorded successfully."));
+    }
+
+    [HttpPost("{id:int}/bill")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> UploadBill(int id, IFormFile bill)
+    {
+        if (bill.Length == 0)
+            return BadRequest(ApiResponse<string>.Fail("No file uploaded."));
+
+        var result = await expenseService.UploadBillAsync(id, bill);
+        return result
+            ? Ok(ApiResponse<string>.Ok("ok", "Bill uploaded successfully."))
+            : NotFound(ApiResponse<string>.Fail("Expense not found."));
+    }
+}
