@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: pbcapp-backend
+    runtime: dotnet
+    plan: free
+    buildCommand: dotnet publish -c Release -o out
+    startCommand: dotnet out/PBCApp.dll
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DATABASE_PROVIDER
+        value: PostgreSQL
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:10000
+      - key: DATABASE_URL
+        sync: false
+      - key: JwtSettings__SecretKey
+        sync: false
+      - key: JwtSettings__Issuer
+        value: PBCApp
+      - key: JwtSettings__Audience
+        value: PBCApp
+      - key: JwtSettings__ExpiryMinutes
+        value: "60"
+      - key: AllowedOrigins
+        sync: false
