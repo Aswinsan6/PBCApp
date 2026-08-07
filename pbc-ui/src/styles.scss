@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: #f3f4f6;
+}
+
+* { box-sizing: border-box; }
+
+mat-card { border-radius: 12px !important; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #f97316; border-radius: 3px; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: #f3f4f6;
+}
+
+* { box-sizing: border-box; }
+
+mat-card { border-radius: 12px !important; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #f97316; border-radius: 3px; }
+
+.overflow-x-auto { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: #f3f4f6;
+}
+
+/* Smooth transitions */
+* { box-sizing: border-box; }
+
+/* Material card spacing */
+mat-card { border-radius: 12px !important; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #f97316; border-radius: 3px; }
+
+/* Responsive table wrapper */
+.overflow-x-auto { overflow-x: auto; -webkit-overflow-scrolling: touch; }
