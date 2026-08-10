@@ -20,6 +20,9 @@ Log.Logger = new LoggerConfiguration()
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog();
 
+// ── Fix: treat all DateTime as UTC for PostgreSQL/Npgsql ──────────────────────
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 // ── Database (SQL Server locally, PostgreSQL in production via DATABASE_PROVIDER env) ──
 var dbProvider = Environment.GetEnvironmentVariable("DATABASE_PROVIDER") ?? "SqlServer";
 var rawConnectionString = Environment.GetEnvironmentVariable("DATABASE_URL")

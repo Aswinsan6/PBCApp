@@ -39,7 +39,7 @@ public class PlayerService(
         {
             FullName = request.FullName,
             JerseyNumber = request.JerseyNumber,
-            DateOfBirth = request.DateOfBirth,
+            DateOfBirth = DateTime.SpecifyKind(request.DateOfBirth, DateTimeKind.Utc),
             Height = request.Height,
             Weight = request.Weight,
             Position = request.Position,
@@ -48,7 +48,7 @@ public class PlayerService(
             ParentContact = request.ParentContact,
             EmergencyContact = request.EmergencyContact,
             Address = request.Address,
-            JoiningDate = request.JoiningDate,
+            JoiningDate = DateTime.SpecifyKind(request.JoiningDate, DateTimeKind.Utc),
             Status = request.Status,
             MedicalNotes = request.MedicalNotes,
             JerseySize = request.JerseySize
@@ -70,7 +70,7 @@ public class PlayerService(
 
         player.FullName = request.FullName;
         player.JerseyNumber = request.JerseyNumber;
-        player.DateOfBirth = request.DateOfBirth;
+        player.DateOfBirth = DateTime.SpecifyKind(request.DateOfBirth, DateTimeKind.Utc);
         player.Height = request.Height;
         player.Weight = request.Weight;
         player.Position = request.Position;
@@ -79,7 +79,7 @@ public class PlayerService(
         player.ParentContact = request.ParentContact;
         player.EmergencyContact = request.EmergencyContact;
         player.Address = request.Address;
-        player.JoiningDate = request.JoiningDate;
+        player.JoiningDate = DateTime.SpecifyKind(request.JoiningDate, DateTimeKind.Utc);
         player.Status = request.Status;
         player.MedicalNotes = request.MedicalNotes;
         player.JerseySize = request.JerseySize;
