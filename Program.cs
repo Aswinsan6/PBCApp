@@ -71,6 +71,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     else
         options.UseSqlServer(connectionString,
             o => o.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null));
+    options.ConfigureWarnings(w =>
+        w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
 });
 
 // ── Identity ───────────────────────────────────────────────────────────────────
