@@ -1,6 +1,6 @@
 [build]
   base = "pbc-ui"
-  command = "npm run build -- --configuration production"
+  command = "npm install && npx ng build --configuration production"
   publish = "dist/pbc-ui/browser"
 
 [[redirects]]
