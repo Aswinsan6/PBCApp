@@ -22,6 +22,12 @@ public class TournamentFixture
 
     public bool? IsWon { get; set; }
 
+    public int? BestPlayerId { get; set; }
+    public Player? BestPlayer { get; set; }
+
+    [MaxLength(500)]
+    public string? YouTubeUrl { get; set; }
+
     [MaxLength(500)]
     public string? Notes { get; set; }
 

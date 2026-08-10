@@ -70,4 +70,8 @@ public class TournamentsController(ITournamentService tournamentService) : Contr
             ? NotFound(ApiResponse<string>.Fail("Fixture not found."))
             : Ok(ApiResponse<FixtureResponse>.Ok(fixture, "Result updated successfully."));
     }
+
+    [HttpGet("{id:int}/fixtures")]
+    public async Task<IActionResult> GetFixtures(int id) =>
+        Ok(ApiResponse<List<FixtureResponse>>.Ok(await tournamentService.GetFixturesByTournamentAsync(id)));
 }

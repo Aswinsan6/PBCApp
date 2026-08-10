@@ -59,6 +59,7 @@ public interface ITournamentService
     Task<bool> DeleteAsync(int id);
     Task<FixtureResponse> AddFixtureAsync(CreateFixtureRequest request);
     Task<FixtureResponse?> UpdateFixtureResultAsync(int fixtureId, UpdateFixtureResultRequest request);
+    Task<List<FixtureResponse>> GetFixturesByTournamentAsync(int tournamentId);
 }
 
 public interface IMatchService

@@ -73,7 +73,8 @@ export interface Fixture {
   id: number; tournamentId: number; tournamentName: string;
   opponent: string; matchDate: string; matchTime?: string;
   venue?: string; ourScore?: number; opponentScore?: number;
-  isWon?: boolean; notes?: string;
+  isWon?: boolean; bestPlayerId?: number; bestPlayerName?: string;
+  youTubeUrl?: string; notes?: string;
 }
 
 // ── Match ──────────────────────────────────────────────────────────────────────

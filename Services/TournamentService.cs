@@ -106,15 +106,23 @@ public class TournamentService(ApplicationDbContext db) : ITournamentService
     {
         var fixture = await db.TournamentFixtures
             .Include(f => f.Tournament)
+            .Include(f => f.BestPlayer)
             .FirstOrDefaultAsync(f => f.Id == fixtureId);
         if (fixture == null) return null;
 
         fixture.OurScore = request.OurScore;
         fixture.OpponentScore = request.OpponentScore;
         fixture.IsWon = request.OurScore > request.OpponentScore;
+        fixture.BestPlayerId = request.BestPlayerId;
+        fixture.YouTubeUrl = request.YouTubeUrl;
         fixture.Notes = request.Notes ?? fixture.Notes;
 
         await db.SaveChangesAsync();
+
+        // Reload best player if set
+        if (fixture.BestPlayerId.HasValue && fixture.BestPlayer == null)
+            fixture.BestPlayer = await db.Players.FindAsync(fixture.BestPlayerId.Value);
+
         return new FixtureResponse
         {
             Id = fixture.Id,
@@ -127,9 +135,35 @@ public class TournamentService(ApplicationDbContext db) : ITournamentService
             OurScore = fixture.OurScore,
             OpponentScore = fixture.OpponentScore,
             IsWon = fixture.IsWon,
+            BestPlayerId = fixture.BestPlayerId,
+            BestPlayerName = fixture.BestPlayer?.FullName,
+            YouTubeUrl = fixture.YouTubeUrl,
             Notes = fixture.Notes
         };
     }
+
+    public async Task<List<FixtureResponse>> GetFixturesByTournamentAsync(int tournamentId) =>
+        await db.TournamentFixtures
+            .Include(f => f.BestPlayer)
+            .Where(f => f.TournamentId == tournamentId)
+            .OrderBy(f => f.MatchDate)
+            .Select(f => new FixtureResponse
+            {
+                Id = f.Id,
+                TournamentId = f.TournamentId,
+                TournamentName = f.Tournament != null ? f.Tournament.Name : string.Empty,
+                Opponent = f.Opponent,
+                MatchDate = f.MatchDate,
+                MatchTime = f.MatchTime,
+                Venue = f.Venue,
+                OurScore = f.OurScore,
+                OpponentScore = f.OpponentScore,
+                IsWon = f.IsWon,
+                BestPlayerId = f.BestPlayerId,
+                BestPlayerName = f.BestPlayer != null ? f.BestPlayer.FullName : null,
+                YouTubeUrl = f.YouTubeUrl,
+                Notes = f.Notes
+            }).ToListAsync();
 
     private static TournamentResponse MapToResponse(Tournament t) => new()
     {

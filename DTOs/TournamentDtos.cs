@@ -48,6 +48,8 @@ public class UpdateFixtureResultRequest
 {
     public int OurScore { get; set; }
     public int OpponentScore { get; set; }
+    public int? BestPlayerId { get; set; }
+    public string? YouTubeUrl { get; set; }
     public string? Notes { get; set; }
 }
 
@@ -63,5 +65,8 @@ public class FixtureResponse
     public int? OurScore { get; set; }
     public int? OpponentScore { get; set; }
     public bool? IsWon { get; set; }
+    public int? BestPlayerId { get; set; }
+    public string? BestPlayerName { get; set; }
+    public string? YouTubeUrl { get; set; }
     public string? Notes { get; set; }
 }
