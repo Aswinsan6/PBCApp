@@ -22,8 +22,43 @@ builder.Host.UseSerilog();
 
 // ── Database (SQL Server locally, PostgreSQL in production via DATABASE_PROVIDER env) ──
 var dbProvider = Environment.GetEnvironmentVariable("DATABASE_PROVIDER") ?? "SqlServer";
-var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
+var rawConnectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
     ?? builder.Configuration.GetConnectionString("DefaultConnection");
+
+// Convert postgres:// URI to Npgsql ADO.NET format if needed
+static string NormalizePostgresConnection(string cs)
+{
+    if (string.IsNullOrWhiteSpace(cs)) return cs;
+    if (cs.StartsWith("postgres://") || cs.StartsWith("postgresql://"))
+    {
+        var uri = new Uri(cs);
+        var userInfo = uri.UserInfo.Split(':');
+        var user = userInfo[0];
+        var pass = userInfo.Length > 1 ? userInfo[1] : "";
+        var host = uri.Host;
+        var port = uri.Port > 0 ? uri.Port : 5432;
+        var db = uri.AbsolutePath.TrimStart('/');
+        return $"Host={host};Port={port};Database={db};Username={user};Password={pass};SSL Mode=Require;Trust Server Certificate=true";
+    }
+    // Already ADO.NET format — strip SQL Server-only keys Npgsql doesn't understand
+    var banned = new[] { "trusted_connection", "trustservercertificate", "multipleactiveresultsets",
+                         "initial catalog", "integrated security", "application name", "encrypt" };
+    var parts = cs.Split(';', StringSplitOptions.RemoveEmptyEntries);
+    var filtered = parts.Where(p =>
+    {
+        var key = p.Split('=')[0].Trim().ToLowerInvariant();
+        return !banned.Any(b => key == b);
+    });
+    // Ensure SSL for Neon
+    var result = string.Join(";", filtered);
+    if (!result.Contains("SSL Mode", StringComparison.OrdinalIgnoreCase))
+        result += ";SSL Mode=Require;Trust Server Certificate=true";
+    return result;
+}
+
+var connectionString = dbProvider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase)
+    ? NormalizePostgresConnection(rawConnectionString)
+    : rawConnectionString;
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
