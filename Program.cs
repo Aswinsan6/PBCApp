@@ -28,8 +28,11 @@ var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     if (dbProvider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase))
-        options.UseNpgsql(connectionString,
-            o => o.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null));
+        options.UseNpgsql(connectionString, o =>
+        {
+            o.EnableRetryOnFailure(3, TimeSpan.FromSeconds(5), null);
+            o.CommandTimeout(60);
+        });
     else
         options.UseSqlServer(connectionString,
             o => o.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null));
