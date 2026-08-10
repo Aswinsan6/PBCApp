@@ -120,7 +120,7 @@ var allowedOrigins = new[]
 {
     "http://localhost:4200",
     "https://localhost:4200",
-    "https://aquamarine-snickerdoodle-cd14f0.netlify.app",
+    "https://pollachibbc.netlify.app",
     builder.Configuration["AllowedOrigins"] ?? "",
     Environment.GetEnvironmentVariable("FRONTEND_URL") ?? ""
 }.Where(o => !string.IsNullOrEmpty(o)).ToArray();
