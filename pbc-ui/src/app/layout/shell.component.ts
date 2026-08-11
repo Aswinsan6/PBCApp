@@ -116,7 +116,7 @@ export class ShellComponent {
     { label: 'Players',     icon: 'people',            route: '/players' },
     { label: 'Attendance',  icon: 'check_circle',      route: '/attendance',  roles: ['Admin','Coach','Manager'] },
     { label: 'Fees',        icon: 'payments',          route: '/fees',        roles: ['Admin','Coach','Manager'] },
-    { label: 'Expenses',    icon: 'receipt_long',      route: '/expenses',    roles: ['Admin','Coach','Manager'] },
+    { label: 'Expenses',    icon: 'receipt_long',      route: '/expenses',    roles: ['Admin','Coach','Manager','Player'] },
     { label: 'Tournaments', icon: 'emoji_events',      route: '/tournaments' },
     { label: 'Matches',     icon: 'sports_basketball', route: '/matches' },
     { label: 'Jerseys',     icon: 'checkroom',         route: '/jerseys' },
