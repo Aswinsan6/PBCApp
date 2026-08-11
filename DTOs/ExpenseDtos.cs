@@ -26,6 +26,12 @@ public class ExpenseResponse
     public string? TournamentName { get; set; }
     public string? CreatedByName { get; set; }
     public DateTime CreatedAt { get; set; }
+    // Claim fields
+    public bool IsPlayerClaim { get; set; }
+    public string ClaimStatus { get; set; } = "None";
+    public string? ClaimNotes { get; set; }
+    public string? ApprovedByName { get; set; }
+    public DateTime? ApprovedAt { get; set; }
 }
 
 public class UpdateExpenseRequest
@@ -36,6 +42,22 @@ public class UpdateExpenseRequest
     public DateOnly Date { get; set; }
     public string? Notes { get; set; }
     public int? TournamentId { get; set; }
+}
+
+public class ClaimExpenseRequest
+{
+    public string Description { get; set; } = string.Empty;
+    public ExpenseCategory Category { get; set; }
+    public decimal Amount { get; set; }
+    public DateOnly Date { get; set; }
+    public string? Notes { get; set; }
+    public int? TournamentId { get; set; }
+}
+
+public class UpdateClaimStatusRequest
+{
+    public ClaimStatus Status { get; set; }
+    public string? ClaimNotes { get; set; }
 }
 
 public class ExpenseSummaryResponse

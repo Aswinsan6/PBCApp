@@ -80,6 +80,8 @@ export class ApiService {
   getExpenses = (from?: string, to?: string) => this.get<Expense[]>('/expenses', { from, to });
   createExpense = (body: any) => this.post<Expense>('/expenses', body);
   updateExpense = (id: number, body: any) => this.put<Expense>(`/expenses/${id}`, body);
+  claimExpense = (body: any) => this.post<Expense>('/expenses/claim', body);
+  updateClaimStatus = (id: number, body: any) => this.put<Expense>(`/expenses/${id}/claim-status`, body);
   uploadBill(id: number, file: File): Observable<any> {
     const fd = new FormData(); fd.append('bill', file);
     return this.http.post<ApiResponse<any>>(`${this.base}/expenses/${id}/bill`, fd).pipe(map(r => r.data));

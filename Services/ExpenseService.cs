@@ -15,6 +15,7 @@ public class ExpenseService(
         var query = db.Expenses
             .Include(e => e.Tournament)
             .Include(e => e.CreatedBy)
+            .Include(e => e.ApprovedBy)
             .AsQueryable();
 
         if (from.HasValue) query = query.Where(e => e.Date >= from.Value);
@@ -32,7 +33,12 @@ public class ExpenseService(
                 BillUrl = e.BillPath != null ? $"/uploads/bills/{e.Id}/{e.BillPath}" : null,
                 TournamentName = e.Tournament != null ? e.Tournament.Name : null,
                 CreatedByName = e.CreatedBy != null ? e.CreatedBy.FullName : null,
-                CreatedAt = e.CreatedAt
+                CreatedAt = e.CreatedAt,
+                IsPlayerClaim = e.IsPlayerClaim,
+                ClaimStatus = e.ClaimStatus.ToString(),
+                ClaimNotes = e.ClaimNotes,
+                ApprovedByName = e.ApprovedBy != null ? e.ApprovedBy.FullName : null,
+                ApprovedAt = e.ApprovedAt
             }).ToListAsync();
     }
 
@@ -97,6 +103,77 @@ public class ExpenseService(
             TournamentName = expense.Tournament?.Name,
             CreatedByName = expense.CreatedBy?.FullName,
             CreatedAt = expense.CreatedAt
+        };
+    }
+
+    public async Task<ExpenseResponse> ClaimAsync(ClaimExpenseRequest request, string userId)
+    {
+        var expense = new Expense
+        {
+            Description = request.Description,
+            Category = request.Category,
+            Amount = request.Amount,
+            Date = request.Date,
+            Notes = request.Notes,
+            TournamentId = request.TournamentId,
+            CreatedByUserId = userId,
+            IsPlayerClaim = true,
+            ClaimStatus = ClaimStatus.Pending
+        };
+
+        db.Expenses.Add(expense);
+        await db.SaveChangesAsync();
+
+        await db.Entry(expense).Reference(e => e.CreatedBy).LoadAsync();
+
+        return new ExpenseResponse
+        {
+            Id = expense.Id,
+            Description = expense.Description,
+            Category = expense.Category.ToString(),
+            Amount = expense.Amount,
+            Date = expense.Date,
+            Notes = expense.Notes,
+            TournamentName = null,
+            CreatedByName = expense.CreatedBy?.FullName,
+            CreatedAt = expense.CreatedAt,
+            IsPlayerClaim = true,
+            ClaimStatus = ClaimStatus.Pending.ToString()
+        };
+    }
+
+    public async Task<ExpenseResponse?> UpdateClaimStatusAsync(int id, UpdateClaimStatusRequest request, string approverUserId)
+    {
+        var expense = await db.Expenses
+            .Include(e => e.CreatedBy)
+            .Include(e => e.ApprovedBy)
+            .FirstOrDefaultAsync(e => e.Id == id && e.IsPlayerClaim);
+        if (expense == null) return null;
+
+        expense.ClaimStatus = request.Status;
+        expense.ClaimNotes = request.ClaimNotes;
+        expense.ApprovedByUserId = approverUserId;
+        expense.ApprovedAt = DateTime.UtcNow;
+
+        await db.SaveChangesAsync();
+        await db.Entry(expense).Reference(e => e.ApprovedBy).LoadAsync();
+
+        return new ExpenseResponse
+        {
+            Id = expense.Id,
+            Description = expense.Description,
+            Category = expense.Category.ToString(),
+            Amount = expense.Amount,
+            Date = expense.Date,
+            Notes = expense.Notes,
+            BillUrl = expense.BillPath != null ? $"/uploads/bills/{expense.Id}/{expense.BillPath}" : null,
+            CreatedByName = expense.CreatedBy?.FullName,
+            CreatedAt = expense.CreatedAt,
+            IsPlayerClaim = expense.IsPlayerClaim,
+            ClaimStatus = expense.ClaimStatus.ToString(),
+            ClaimNotes = expense.ClaimNotes,
+            ApprovedByName = expense.ApprovedBy?.FullName,
+            ApprovedAt = expense.ApprovedAt
         };
     }
 

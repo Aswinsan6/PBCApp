@@ -60,6 +60,8 @@ export interface Expense {
   id: number; description: string; category: string; amount: number;
   date: string; notes?: string; billUrl?: string;
   tournamentName?: string; createdByName?: string; createdAt: string;
+  isPlayerClaim: boolean; claimStatus: string; claimNotes?: string;
+  approvedByName?: string; approvedAt?: string;
 }
 
 // ── Tournament ─────────────────────────────────────────────────────────────────

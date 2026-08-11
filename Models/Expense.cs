@@ -30,4 +30,12 @@ public class Expense
     public ApplicationUser? CreatedBy { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    // Player claim fields
+    public bool IsPlayerClaim { get; set; } = false;
+    public ClaimStatus ClaimStatus { get; set; } = ClaimStatus.None;
+    public string? ClaimNotes { get; set; }
+    public string? ApprovedByUserId { get; set; }
+    public ApplicationUser? ApprovedBy { get; set; }
+    public DateTime? ApprovedAt { get; set; }
 }
