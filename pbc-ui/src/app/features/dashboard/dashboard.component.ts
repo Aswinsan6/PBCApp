@@ -7,6 +7,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatButtonModule } from '@angular/material/button';
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { Dashboard } from '../../models/models';
 
 @Component({
@@ -16,7 +17,7 @@ import { Dashboard } from '../../models/models';
     MatProgressSpinnerModule, MatChipsModule, MatButtonModule],
   template: `
     <div style="padding:4px">
-      <h1 style="font-size:22px;font-weight:700;color:#1f2937;margin-bottom:16px">ðŸ€ PBC Dashboard</h1>
+      <h1 style="font-size:22px;font-weight:700;color:#1f2937;margin-bottom:16px">&#127936; PBC Dashboard</h1>
 
       <!-- Loading -->
       @if (loading) {
@@ -47,16 +48,18 @@ import { Dashboard } from '../../models/models';
             <div style="font-size:32px;font-weight:700">{{data.totalPlayers}}</div>
             <div style="font-size:11px;opacity:.7">{{data.activePlayers}} active</div>
           </div>
+          @if (auth.isCoach()) {
           <div style="background:linear-gradient(135deg,#ef4444,#b91c1c);border-radius:12px;padding:16px;color:white">
             <div style="font-size:11px;opacity:.8">Pending Fees</div>
-            <div style="font-size:32px;font-weight:700">â‚¹{{data.pendingFees | number:'1.0-0'}}</div>
+            <div style="font-size:32px;font-weight:700">&#8377;{{data.pendingFees | number:'1.0-0'}}</div>
             <div style="font-size:11px;opacity:.7">needs collection</div>
           </div>
           <div style="background:linear-gradient(135deg,#22c55e,#15803d);border-radius:12px;padding:16px;color:white">
             <div style="font-size:11px;opacity:.8">Balance</div>
-            <div style="font-size:32px;font-weight:700">â‚¹{{data.currentBalance | number:'1.0-0'}}</div>
+            <div style="font-size:32px;font-weight:700">&#8377;{{data.currentBalance | number:'1.0-0'}}</div>
             <div style="font-size:11px;opacity:.7">income - expenses</div>
           </div>
+          }
           <div style="background:linear-gradient(135deg,#f97316,#c2410c);border-radius:12px;padding:16px;color:white">
             <div style="font-size:11px;opacity:.8">Today's Attendance</div>
             <div style="font-size:32px;font-weight:700">{{data.todayAttendance?.present ?? 0}}/{{data.todayAttendance?.totalPlayers ?? 0}}</div>
@@ -64,20 +67,21 @@ import { Dashboard } from '../../models/models';
           </div>
         </div>
 
-        <!-- Income/Expense summary -->
+        <!-- Income/Expense summary (coaches/admin only) -->
+        @if (auth.isCoach()) {
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">
           <mat-card style="border-left:4px solid #22c55e">
             <mat-card-content style="padding:16px">
               <div style="font-size:12px;color:#6b7280">Total Income</div>
-              <div style="font-size:24px;font-weight:700;color:#16a34a">â‚¹{{data.totalIncome | number:'1.0-0'}}</div>
-              <div style="font-size:11px;color:#9ca3af">Recent: â‚¹{{data.recentIncome | number:'1.0-0'}}</div>
+              <div style="font-size:24px;font-weight:700;color:#16a34a">&#8377;{{data.totalIncome | number:'1.0-0'}}</div>
+              <div style="font-size:11px;color:#9ca3af">Recent: &#8377;{{data.recentIncome | number:'1.0-0'}}</div>
             </mat-card-content>
           </mat-card>
           <mat-card style="border-left:4px solid #ef4444">
             <mat-card-content style="padding:16px">
               <div style="font-size:12px;color:#6b7280">Total Expenses</div>
-              <div style="font-size:24px;font-weight:700;color:#dc2626">â‚¹{{data.totalExpenses | number:'1.0-0'}}</div>
-              <div style="font-size:11px;color:#9ca3af">Recent: â‚¹{{data.recentExpenses | number:'1.0-0'}}</div>
+              <div style="font-size:24px;font-weight:700;color:#dc2626">&#8377;{{data.totalExpenses | number:'1.0-0'}}</div>
+              <div style="font-size:11px;color:#9ca3af">Recent: &#8377;{{data.recentExpenses | number:'1.0-0'}}</div>
             </mat-card-content>
           </mat-card>
 
@@ -92,12 +96,27 @@ import { Dashboard } from '../../models/models';
           </mat-card>
           }
         </div>
+        } @else {
+          <!-- Player view: show upcoming tournament only -->
+          @if (data.upcomingTournament) {
+          <div style="margin-bottom:16px">
+          <mat-card style="border-left:4px solid #f97316">
+            <mat-card-content style="padding:16px">
+              <div style="font-size:12px;color:#6b7280">&#127942; Upcoming Tournament</div>
+              <div style="font-size:16px;font-weight:700;color:#1f2937">{{data.upcomingTournament.name}}</div>
+              <div style="font-size:12px;color:#6b7280">{{data.upcomingTournament.startDate | date:'dd MMM yyyy'}}</div>
+              <div style="font-size:11px;color:#f97316;font-weight:600">{{data.upcomingTournament.daysRemaining}} days to go</div>
+            </mat-card-content>
+          </mat-card>
+          </div>
+          }
+        }
 
         <!-- Attendance breakdown -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:16px">
           <mat-card>
             <mat-card-content style="padding:16px">
-              <div style="font-weight:600;margin-bottom:12px;color:#374151">ðŸ“‹ Today's Attendance</div>
+              <div style="font-weight:600;margin-bottom:12px;color:#374151">&#128100; Today's Attendance</div>
               <div style="display:flex;gap:16px;flex-wrap:wrap">
                 <div style="text-align:center"><div style="font-size:28px;font-weight:700;color:#16a34a">{{data.todayAttendance?.present ?? 0}}</div><div style="font-size:11px;color:#6b7280">Present</div></div>
                 <div style="text-align:center"><div style="font-size:28px;font-weight:700;color:#dc2626">{{data.todayAttendance?.absent ?? 0}}</div><div style="font-size:11px;color:#6b7280">Absent</div></div>
@@ -107,10 +126,11 @@ import { Dashboard } from '../../models/models';
             </mat-card-content>
           </mat-card>
 
-          <!-- Monthly Finance table -->
+          <!-- Monthly Finance table (coaches/admin only) -->
+          @if (auth.isCoach()) {
           <mat-card>
             <mat-card-content style="padding:16px">
-              <div style="font-weight:600;margin-bottom:12px;color:#374151">ðŸ“Š Monthly Finance</div>
+              <div style="font-weight:600;margin-bottom:12px;color:#374151">&#128184; Monthly Finance</div>
               @if (data.monthlyFinance?.length) {
                 <table style="width:100%;font-size:13px;border-collapse:collapse">
                   <thead><tr style="color:#6b7280;border-bottom:1px solid #e5e7eb">
@@ -122,8 +142,8 @@ import { Dashboard } from '../../models/models';
                     @for (m of data.monthlyFinance.slice(-6); track m.month) {
                       <tr style="border-bottom:1px solid #f3f4f6">
                         <td style="padding:4px 0;font-weight:500">{{m.monthName}}</td>
-                        <td style="padding:4px 0;text-align:right;color:#16a34a">â‚¹{{m.income | number:'1.0-0'}}</td>
-                        <td style="padding:4px 0;text-align:right;color:#dc2626">â‚¹{{m.expenses | number:'1.0-0'}}</td>
+                        <td style="padding:4px 0;text-align:right;color:#16a34a">&#8377;{{m.income | number:'1.0-0'}}</td>
+                        <td style="padding:4px 0;text-align:right;color:#dc2626">&#8377;{{m.expenses | number:'1.0-0'}}</td>
                       </tr>
                     }
                   </tbody>
@@ -133,13 +153,14 @@ import { Dashboard } from '../../models/models';
               }
             </mat-card-content>
           </mat-card>
+          }
         </div>
 
         <!-- Top Scorers -->
         @if (data.topScorers?.length) {
           <mat-card style="margin-bottom:16px">
             <mat-card-content style="padding:16px">
-              <div style="font-weight:600;margin-bottom:12px;color:#374151">ðŸ† Top Scorers</div>
+              <div style="font-weight:600;margin-bottom:12px;color:#374151">&#127951; Top Scorers</div>
               @for (p of data.topScorers; track p.playerId; let i = $index) {
                 <div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f3f4f6">
                   <div style="width:28px;height:28px;border-radius:50%;background:#f97316;color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">#{{i+1}}</div>
@@ -151,7 +172,7 @@ import { Dashboard } from '../../models/models';
           </mat-card>
         }
 
-        <!-- Quick Links -->
+        <!-- Quick Links (role-filtered) -->
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">
           @for (link of quickLinks; track link.route) {
             <a [routerLink]="link.route"
@@ -173,19 +194,25 @@ export class DashboardComponent implements OnInit {
   loading = true;
   error: string | null = null;
 
-  quickLinks = [
-    { label: 'Add Player',   icon: 'person_add',       route: '/players/new' },
-    { label: 'Attendance',   icon: 'check_circle',     route: '/attendance' },
-    { label: 'Record Fee',   icon: 'payments',         route: '/fees' },
-    { label: 'Add Expense',  icon: 'receipt_long',     route: '/expenses' },
-    { label: 'Tournaments',  icon: 'emoji_events',     route: '/tournaments' },
-    { label: 'Matches',      icon: 'sports_basketball',route: '/matches' },
-    { label: 'Reports',      icon: 'assessment',       route: '/reports' },
-    { label: 'Jerseys',      icon: 'checkroom',        route: '/jerseys' },
+  private allQuickLinks = [
+    { label: 'Add Player',   icon: 'person_add',       route: '/players/new',   roles: ['Admin','Coach','Manager'] },
+    { label: 'Attendance',   icon: 'check_circle',     route: '/attendance',    roles: ['Admin','Coach','Manager'] },
+    { label: 'Record Fee',   icon: 'payments',         route: '/fees',          roles: ['Admin','Coach','Manager'] },
+    { label: 'Add Expense',  icon: 'receipt_long',     route: '/expenses',      roles: ['Admin','Coach','Manager'] },
+    { label: 'Tournaments',  icon: 'emoji_events',     route: '/tournaments',   roles: [] },
+    { label: 'Matches',      icon: 'sports_basketball',route: '/matches',       roles: [] },
+    { label: 'Reports',      icon: 'assessment',       route: '/reports',       roles: ['Admin','Coach','Manager'] },
+    { label: 'Jerseys',      icon: 'checkroom',        route: '/jerseys',       roles: [] },
   ];
+
+  get quickLinks() {
+    const role = this.auth.role();
+    return this.allQuickLinks.filter(l => l.roles.length === 0 || l.roles.includes(role));
+  }
 
   constructor(
     private api: ApiService,
+    public auth: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
 

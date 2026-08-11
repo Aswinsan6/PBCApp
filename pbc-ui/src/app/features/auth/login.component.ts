@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -14,7 +14,7 @@ import { AuthService } from '../../core/auth.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatCardModule, MatFormFieldModule,
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule,
     MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatSnackBarModule],
   template: `
     <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-orange-900">
@@ -22,7 +22,7 @@ import { AuthService } from '../../core/auth.service';
         <mat-card-content class="p-8">
           <!-- Logo -->
           <div class="text-center mb-8">
-            <div class="w-20 h-20 rounded-full bg-orange-500 flex items-center justify-center text-4xl mx-auto mb-4">🏀</div>
+            <div class="w-20 h-20 rounded-full bg-orange-500 flex items-center justify-center text-4xl mx-auto mb-4">&#127936;</div>
             <h1 class="text-2xl font-bold text-gray-800">PBC</h1>
             <p class="text-gray-500 text-sm">Pollachi Basketball Club</p>
           </div>
@@ -30,7 +30,7 @@ import { AuthService } from '../../core/auth.service';
           <form [formGroup]="form" (ngSubmit)="submit()">
             <mat-form-field appearance="outline" class="w-full mb-3">
               <mat-label>Email</mat-label>
-              <input matInput formControlName="email" type="email" placeholder="admin@pbc.com">
+              <input matInput formControlName="email" type="email">
               <mat-icon matSuffix>email</mat-icon>
             </mat-form-field>
 
@@ -45,17 +45,17 @@ import { AuthService } from '../../core/auth.service';
             <button mat-flat-button color="primary" class="w-full py-2 text-lg font-semibold"
               type="submit" [disabled]="loading || form.invalid">
               @if (loading) { <mat-spinner diameter="20" class="inline-block mr-2" /> }
-              {{ loading ? 'Signing in…' : 'Sign In' }}
+              {{ loading ? 'Signing in...' : 'Sign In' }}
             </button>
           </form>
 
-          <p class="text-center text-xs text-gray-400 mt-6">
-            Pollachi Basketball Club Management System
+          <p class="text-center text-sm text-gray-500 mt-5">
+            New player?
+            <a routerLink="/register" class="text-orange-600 font-semibold hover:underline">Register here</a>
           </p>
-          <!-- Dev hint -->
-          <div style="margin-top:12px;padding:8px 12px;background:#fef3c7;border-radius:6px;font-size:11px;color:#92400e;text-align:center">
-            🔑 Default: <strong>admin@pbc.com</strong> / <strong>Admin@1234</strong>
-          </div>
+          <p class="text-center text-xs text-gray-400 mt-3">
+            Pollachi Basketball Club &mdash; Pollachi, Tamil Nadu
+          </p>
         </mat-card-content>
       </mat-card>
     </div>
@@ -69,8 +69,8 @@ export class LoginComponent {
   constructor(private fb: FormBuilder, private auth: AuthService,
     private router: Router, private snack: MatSnackBar) {
     this.form = this.fb.group({
-      email: ['admin@pbc.com', [Validators.required, Validators.email]],
-      password: ['Admin@1234', Validators.required]
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', Validators.required]
     });
   }
 

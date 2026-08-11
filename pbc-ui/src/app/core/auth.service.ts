@@ -17,6 +17,7 @@ export class AuthService {
   isAdmin = computed(() => this.role() === 'Admin');
   isCoach = computed(() => this.role() === 'Admin' || this.role() === 'Coach');
   isManager = computed(() => this.role() === 'Admin' || this.role() === 'Manager');
+  isPlayer = computed(() => this.role() === 'Player');
 
   constructor(private http: HttpClient, private router: Router) {}
 
@@ -32,6 +33,12 @@ export class AuthService {
         this._user.set(data);
       }
     }));
+  }
+
+  setUser(data: AuthResponse) {
+    localStorage.setItem(this.TOKEN_KEY, data.accessToken);
+    localStorage.setItem(this.USER_KEY, JSON.stringify(data));
+    this._user.set(data);
   }
 
   logout() {

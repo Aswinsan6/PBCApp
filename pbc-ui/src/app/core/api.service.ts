@@ -120,4 +120,8 @@ export class ApiService {
   getReports = () => this.get<Report[]>('/reports');
   generateReport = (body: any) => this.post<Report>('/reports/generate', body);
   downloadReport = (id: number) => this.http.get(`${this.base}/reports/${id}/download`, { responseType: 'blob' });
+
+  // Public self-registration
+  registerPlayer = (body: { fullName: string; email: string; password: string }) =>
+    this.post<any>('/auth/register-player', body);
 }

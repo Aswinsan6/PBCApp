@@ -6,7 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { AuthService } from '../core/auth.service';
 
-interface NavItem { label: string; icon: string; route: string; }
+interface NavItem { label: string; icon: string; route: string; roles?: string[]; }
 
 @Component({
   selector: 'app-shell',
@@ -108,19 +108,24 @@ export class ShellComponent {
   isMobile = signal(window.innerWidth < 768);
   sidebarOpen = signal(window.innerWidth >= 768);
 
-  navItems: NavItem[] = [
+  private allNavItems: NavItem[] = [
     { label: 'Dashboard',   icon: 'dashboard',        route: '/dashboard' },
     { label: 'Players',     icon: 'people',            route: '/players' },
-    { label: 'Attendance',  icon: 'check_circle',      route: '/attendance' },
-    { label: 'Fees',        icon: 'payments',          route: '/fees' },
-    { label: 'Expenses',    icon: 'receipt_long',      route: '/expenses' },
+    { label: 'Attendance',  icon: 'check_circle',      route: '/attendance',  roles: ['Admin','Coach','Manager'] },
+    { label: 'Fees',        icon: 'payments',          route: '/fees',        roles: ['Admin','Coach','Manager'] },
+    { label: 'Expenses',    icon: 'receipt_long',      route: '/expenses',    roles: ['Admin','Coach','Manager'] },
     { label: 'Tournaments', icon: 'emoji_events',      route: '/tournaments' },
     { label: 'Matches',     icon: 'sports_basketball', route: '/matches' },
     { label: 'Jerseys',     icon: 'checkroom',         route: '/jerseys' },
-    { label: 'Equipment',   icon: 'sports',            route: '/equipment' },
-    { label: 'Sponsors',    icon: 'handshake',         route: '/sponsors' },
-    { label: 'Reports',     icon: 'assessment',        route: '/reports' },
+    { label: 'Equipment',   icon: 'sports',            route: '/equipment',   roles: ['Admin','Coach','Manager'] },
+    { label: 'Sponsors',    icon: 'handshake',         route: '/sponsors',    roles: ['Admin','Coach','Manager'] },
+    { label: 'Reports',     icon: 'assessment',        route: '/reports',     roles: ['Admin','Coach','Manager'] },
   ];
+
+  get navItems(): NavItem[] {
+    const role = this.auth.role();
+    return this.allNavItems.filter(item => !item.roles || item.roles.includes(role));
+  }
 
   constructor(public auth: AuthService) {}
 

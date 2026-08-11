@@ -27,3 +27,5 @@ public record ForgotPasswordRequest(string Email);
 public record ResetPasswordRequest(string Email, string Otp, string NewPassword);
 
 public record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+
+public record PlayerSelfRegisterRequest(string FullName, string Email, string Password);

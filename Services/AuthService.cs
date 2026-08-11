@@ -135,6 +135,27 @@ public class AuthService(
             user.Role.ToString());
     }
 
+    public async Task<AuthResponse?> RegisterPlayerAsync(PlayerSelfRegisterRequest request)
+    {
+        var existing = await userManager.FindByEmailAsync(request.Email);
+        if (existing != null) return null;
+
+        var user = new ApplicationUser
+        {
+            FullName = request.FullName,
+            Email = request.Email,
+            UserName = request.Email,
+            Role = UserRole.Player,
+            IsActive = true
+        };
+
+        var result = await userManager.CreateAsync(user, request.Password);
+        if (!result.Succeeded) return null;
+
+        await userManager.AddToRoleAsync(user, UserRole.Player.ToString());
+        return await GenerateTokensAsync(user);
+    }
+
     private static string GenerateRefreshToken()
     {
         var bytes = new byte[64];

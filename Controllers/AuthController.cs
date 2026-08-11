@@ -29,6 +29,16 @@ public class AuthController(IAuthService authService) : ControllerBase
         return Ok(ApiResponse<AuthResponse>.Ok(result, "User registered successfully."));
     }
 
+    [HttpPost("register-player")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RegisterPlayer([FromBody] PlayerSelfRegisterRequest request)
+    {
+        var result = await authService.RegisterPlayerAsync(request);
+        if (result == null)
+            return BadRequest(ApiResponse<string>.Fail("Registration failed. Email may already be in use."));
+        return Ok(ApiResponse<AuthResponse>.Ok(result, "Welcome to PBC! You are now registered."));
+    }
+
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request)
     {
