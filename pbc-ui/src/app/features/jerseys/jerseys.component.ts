@@ -36,7 +36,7 @@ import { Jersey } from '../../models/models';
 
             <!-- Jersey image — big and centered -->
             <div style="padding:20px 24px;display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,0.2)">
-              <img src="assets/images/pbc-jersey.svg" alt="PBC Jersey"
+              <img src="assets/images/jerseypbc.jpeg" alt="PBC Jersey"
                    style="height:220px;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.8)) drop-shadow(0 2px 8px rgba(200,40,26,0.5))">
             </div>
 
@@ -44,7 +44,7 @@ import { Jersey } from '../../models/models';
             <div style="flex:1;padding:24px 20px;color:white;min-width:220px;display:flex;flex-direction:column;justify-content:center">
               <!-- Logo + title row -->
               <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
-                <img src="assets/images/pbc-logo.svg" alt="PBC"
+                <img src="assets/images/Logopbc.jpeg" alt="PBC"
                      style="width:52px;height:52px;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.6))">
                 <div>
                   <div style="font-size:22px;font-weight:900;letter-spacing:3px;color:white;font-family:Impact,sans-serif">POLLACHI</div>

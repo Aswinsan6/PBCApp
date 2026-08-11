@@ -30,7 +30,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
         <mat-card-content class="p-8">
           <!-- Logo -->
           <div class="text-center mb-4">
-            <img src="assets/images/pbc-logo.svg" alt="PBC" class="w-20 h-20 mx-auto mb-2" style="filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3))">
+            <img src="assets/images/Logopbc.jpeg" alt="PBC" class="w-20 h-20 mx-auto mb-2" style="object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3))">
             <h1 class="text-2xl font-bold text-gray-800">Join PBC</h1>
             <p class="text-gray-500 text-sm font-medium">Pollachi Basketball Club</p>
             <p class="text-gray-400 text-xs italic">Play &bull; Unite &bull; Rise</p>

@@ -52,7 +52,7 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
     <nav class="sidebar" [class.hidden-mobile]="isMobile() && !sidebarOpen()">
       <!-- Logo -->
       <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #374151;flex-shrink:0">
-        <img src="assets/images/pbc-logo.svg" alt="PBC" style="width:42px;height:42px;flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5))">
+        <img src="assets/images/Logopbc.jpeg" alt="PBC" style="width:42px;height:42px;flex-shrink:0;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5))">
         <div>
           <div style="font-weight:700;font-size:15px;color:white">PBC</div>
           <div style="color:#f5c842;font-size:10px;font-weight:600;letter-spacing:1px">PLAY · UNITE · RISE</div>
@@ -94,7 +94,7 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
           <mat-icon>menu</mat-icon>
         </button>
         <span style="font-weight:600;color:#374151;flex:1;font-size:15px;display:flex;align-items:center;gap:8px">
-          <img src="assets/images/pbc-logo.svg" alt="PBC" style="width:28px;height:28px">
+          <img src="assets/images/Logopbc.jpeg" alt="PBC" style="width:28px;height:28px;object-fit:contain">
           PBC Management System
         </span>
         <span style="font-size:13px;color:#6b7280">{{auth.user()?.fullName}}</span>
