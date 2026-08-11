@@ -29,6 +29,44 @@ import { Jersey } from '../../models/models';
         }
       </div>
 
+      <!-- PBC Jersey Showcase Banner -->
+      <mat-card class="overflow-hidden" style="background:linear-gradient(135deg,#1a0000 0%,#6b0000 50%,#1a0000 100%)">
+        <mat-card-content class="p-0">
+          <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap">
+            <!-- Jersey image -->
+            <div style="padding:16px 8px;display:flex;justify-content:center;align-items:center;min-width:120px">
+              <img src="assets/images/pbc-jersey.svg" alt="PBC Jersey" style="height:160px;filter:drop-shadow(0 4px 16px rgba(0,0,0,0.6))">
+            </div>
+            <!-- Info -->
+            <div style="flex:1;padding:20px 16px;color:white;min-width:200px">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                <img src="assets/images/pbc-logo.svg" alt="PBC" style="width:36px;height:36px">
+                <div>
+                  <div style="font-size:18px;font-weight:900;letter-spacing:2px;color:white">POLLACHI</div>
+                  <div style="font-size:10px;font-weight:700;letter-spacing:3px;color:#f5c842">BASKETBALL CLUB</div>
+                </div>
+              </div>
+              <div style="font-size:12px;color:#fca5a5;margin-bottom:12px;font-style:italic">Play · Unite · Rise</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <span style="background:#8b0000;color:#fca5a5;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600">Premium V-Neck</span>
+                <span style="background:#8b0000;color:#fca5a5;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600">Moisture Wicking</span>
+                <span style="background:#8b0000;color:#fca5a5;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600">Lightweight</span>
+              </div>
+            </div>
+            <!-- Color options -->
+            <div style="padding:16px;display:flex;flex-direction:column;gap:6px;min-width:120px">
+              <div style="font-size:10px;color:#f5c842;font-weight:700;letter-spacing:2px;margin-bottom:4px">COLOR OPTIONS</div>
+              @for (c of colors; track c.name) {
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div [style]="'width:20px;height:20px;border-radius:50%;background:'+c.hex+';border:2px solid rgba(255,255,255,0.3)'"></div>
+                  <span style="font-size:11px;color:#d1d5db">{{c.name}}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
       @if (showForm && auth.isAdmin()) {
         <mat-card class="p-4">
           <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -62,6 +100,14 @@ import { Jersey } from '../../models/models';
 export class JerseysComponent implements OnInit {
   jerseys: Jersey[] = [];
   loading = true; showForm = false;
+
+  colors = [
+    { name: 'Deep Red',   hex: '#8b0000' },
+    { name: 'Coral Red',  hex: '#cc3300' },
+    { name: 'Maroon',     hex: '#5c0020' },
+    { name: 'Navy Blue',  hex: '#0a1628' },
+    { name: 'White',      hex: '#f5f5f5' },
+  ];
 
   form!: ReturnType<FormBuilder['group']>;
 

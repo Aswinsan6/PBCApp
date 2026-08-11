@@ -21,10 +21,11 @@ import { AuthService } from '../../core/auth.service';
       <mat-card class="w-full max-w-sm mx-4 shadow-2xl">
         <mat-card-content class="p-8">
           <!-- Logo -->
-          <div class="text-center mb-8">
-            <div class="w-20 h-20 rounded-full bg-orange-500 flex items-center justify-center text-4xl mx-auto mb-4">&#127936;</div>
+          <div class="text-center mb-6">
+            <img src="assets/images/pbc-logo.svg" alt="PBC" class="w-24 h-24 mx-auto mb-2" style="filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3))">
             <h1 class="text-2xl font-bold text-gray-800">PBC</h1>
-            <p class="text-gray-500 text-sm">Pollachi Basketball Club</p>
+            <p class="text-gray-500 text-sm font-medium">Pollachi Basketball Club</p>
+            <p class="text-gray-400 text-xs italic">Play &bull; Unite &bull; Rise</p>
           </div>
 
           <form [formGroup]="form" (ngSubmit)="submit()">

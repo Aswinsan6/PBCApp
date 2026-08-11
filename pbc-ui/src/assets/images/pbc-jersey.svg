@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" width="300" height="360">
+  <defs>
+    <linearGradient id="jerseyRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#cc1a1a"/>
+      <stop offset="100%" style="stop-color:#8b0000"/>
+    </linearGradient>
+    <linearGradient id="sideDesign" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff6600;stop-opacity:0.8"/>
+      <stop offset="50%" style="stop-color:#ffffff;stop-opacity:0.6"/>
+      <stop offset="100%" style="stop-color:#ff6600;stop-opacity:0.3"/>
+    </linearGradient>
+    <linearGradient id="goldGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#f5c842"/>
+      <stop offset="100%" style="stop-color:#c47f00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Jersey body -->
+  <!-- Shoulders/sleeves -->
+  <path d="M60 80 L30 130 L70 140 L80 110 L80 280 L220 280 L220 110 L230 140 L270 130 L240 80 L200 60 L180 40 L150 50 L120 40 L100 60 Z"
+        fill="url(#jerseyRed)" stroke="#6b0000" stroke-width="1.5"/>
+
+  <!-- V-neck -->
+  <path d="M120 40 L150 75 L180 40" fill="#cc1a1a" stroke="#fff" stroke-width="3"/>
+  <path d="M120 40 L150 75 L180 40" fill="none" stroke="#f5c842" stroke-width="1.5"/>
+
+  <!-- White trim on collar/shoulders -->
+  <path d="M100 60 L80 110" fill="none" stroke="white" stroke-width="3"/>
+  <path d="M200 60 L220 110" fill="none" stroke="white" stroke-width="3"/>
+
+  <!-- Gold stripe trim on shoulders -->
+  <path d="M102 64 L82 113" fill="none" stroke="#f5c842" stroke-width="1.5"/>
+  <path d="M198 64 L218 113" fill="none" stroke="#f5c842" stroke-width="1.5"/>
+
+  <!-- Dynamic side design - left lightning bolts -->
+  <path d="M82 160 L90 150 L85 175 L95 165 L88 190 L98 178 L90 205 L100 192" 
+        fill="none" stroke="white" stroke-width="3" opacity="0.7"/>
+  <path d="M83 162 L91 152 L86 177 L96 167 L89 192 L99 180 L91 207 L101 194" 
+        fill="none" stroke="#f5c842" stroke-width="1" opacity="0.5"/>
+
+  <!-- Dynamic side design - right lightning bolts -->
+  <path d="M218 160 L210 150 L215 175 L205 165 L212 190 L202 178 L210 205 L200 192" 
+        fill="none" stroke="white" stroke-width="3" opacity="0.7"/>
+  <path d="M217 162 L209 152 L214 177 L204 167 L211 192 L201 180 L209 207 L199 194" 
+        fill="none" stroke="#f5c842" stroke-width="1" opacity="0.5"/>
+
+  <!-- POLLACHI text -->
+  <text x="150" y="140" text-anchor="middle" font-family="Impact, Arial Black, sans-serif"
+        font-size="26" font-weight="900" fill="white"
+        stroke="#6b0000" stroke-width="1.5" letter-spacing="2">POLLACHI</text>
+
+  <!-- BASKETBALL CLUB text -->
+  <text x="150" y="158" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="9" font-weight="700" fill="#f5c842" letter-spacing="3">BASKETBALL CLUB</text>
+
+  <!-- Decorative gold line under club name -->
+  <line x1="100" y1="163" x2="200" y2="163" stroke="url(#goldGrad2)" stroke-width="1.5"/>
+
+  <!-- Jersey number 6 -->
+  <text x="150" y="230" text-anchor="middle" font-family="Impact, Arial Black, sans-serif"
+        font-size="75" font-weight="900" fill="white"
+        stroke="#6b0000" stroke-width="3">6</text>
+
+  <!-- Bottom hem white/gold trim -->
+  <path d="M80 278 L220 278" fill="none" stroke="white" stroke-width="3"/>
+  <path d="M80 281 L220 281" fill="none" stroke="#f5c842" stroke-width="1.5"/>
+
+  <!-- Sleeve hems -->
+  <path d="M30 130 L70 140" fill="none" stroke="white" stroke-width="3"/>
+  <path d="M270 130 L230 140" fill="none" stroke="white" stroke-width="3"/>
+
+  <!-- Shorts -->
+  <path d="M80 280 L80 350 L145 350 L150 320 L155 350 L220 350 L220 280 Z"
+        fill="url(#jerseyRed)" stroke="#6b0000" stroke-width="1.5"/>
+
+  <!-- Shorts waistband -->
+  <rect x="80" y="278" width="140" height="14" rx="2" fill="#8b0000"/>
+  <line x1="80" y1="285" x2="220" y2="285" stroke="#f5c842" stroke-width="1"/>
+
+  <!-- Shorts number -->
+  <text x="110" y="335" text-anchor="middle" font-family="Impact, Arial Black, sans-serif"
+        font-size="28" font-weight="900" fill="white" opacity="0.7">6</text>
+
+  <!-- Shorts side lightning -->
+  <path d="M82 305 L89 295 L85 315 L93 305" 
+        fill="none" stroke="white" stroke-width="2" opacity="0.5"/>
+  <path d="M218 305 L211 295 L215 315 L207 305" 
+        fill="none" stroke="white" stroke-width="2" opacity="0.5"/>
+
+  <!-- PBC mini logo on chest -->
+  <circle cx="108" cy="115" r="12" fill="#111"/>
+  <circle cx="108" cy="115" r="12" fill="none" stroke="#f5c842" stroke-width="1.5"/>
+  <text x="108" y="120" text-anchor="middle" font-family="Impact, sans-serif"
+        font-size="9" fill="white" font-weight="900">PBC</text>
+</svg>
