@@ -28,6 +28,16 @@ public class ExpenseResponse
     public DateTime CreatedAt { get; set; }
 }
 
+public class UpdateExpenseRequest
+{
+    public string Description { get; set; } = string.Empty;
+    public ExpenseCategory Category { get; set; }
+    public decimal Amount { get; set; }
+    public DateOnly Date { get; set; }
+    public string? Notes { get; set; }
+    public int? TournamentId { get; set; }
+}
+
 public class ExpenseSummaryResponse
 {
     public decimal TotalExpenses { get; set; }

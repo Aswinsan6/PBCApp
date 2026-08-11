@@ -47,6 +47,7 @@ public interface IExpenseService
 {
     Task<List<ExpenseResponse>> GetAllAsync(DateOnly? from = null, DateOnly? to = null);
     Task<ExpenseResponse> CreateAsync(CreateExpenseRequest request, string userId);
+    Task<ExpenseResponse?> UpdateAsync(int id, UpdateExpenseRequest request);
     Task<bool> UploadBillAsync(int id, IFormFile bill);
     Task<ExpenseSummaryResponse> GetSummaryAsync(int year);
 }

@@ -68,6 +68,38 @@ public class ExpenseService(
         };
     }
 
+    public async Task<ExpenseResponse?> UpdateAsync(int id, UpdateExpenseRequest request)
+    {
+        var expense = await db.Expenses
+            .Include(e => e.Tournament)
+            .Include(e => e.CreatedBy)
+            .FirstOrDefaultAsync(e => e.Id == id);
+        if (expense == null) return null;
+
+        expense.Description = request.Description;
+        expense.Category = request.Category;
+        expense.Amount = request.Amount;
+        expense.Date = request.Date;
+        expense.Notes = request.Notes;
+        expense.TournamentId = request.TournamentId;
+
+        await db.SaveChangesAsync();
+
+        return new ExpenseResponse
+        {
+            Id = expense.Id,
+            Description = expense.Description,
+            Category = expense.Category.ToString(),
+            Amount = expense.Amount,
+            Date = expense.Date,
+            Notes = expense.Notes,
+            BillUrl = expense.BillPath != null ? $"/uploads/bills/{expense.Id}/{expense.BillPath}" : null,
+            TournamentName = expense.Tournament?.Name,
+            CreatedByName = expense.CreatedBy?.FullName,
+            CreatedAt = expense.CreatedAt
+        };
+    }
+
     public async Task<bool> UploadBillAsync(int id, IFormFile bill)
     {
         var expense = await db.Expenses.FindAsync(id);

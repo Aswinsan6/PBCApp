@@ -34,6 +34,16 @@ public class ExpensesController(IExpenseService expenseService) : ControllerBase
             ApiResponse<ExpenseResponse>.Ok(expense, "Expense recorded successfully."));
     }
 
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateExpenseRequest request)
+    {
+        var expense = await expenseService.UpdateAsync(id, request);
+        return expense != null
+            ? Ok(ApiResponse<ExpenseResponse>.Ok(expense, "Expense updated successfully."))
+            : NotFound(ApiResponse<string>.Fail("Expense not found."));
+    }
+
     [HttpPost("{id:int}/bill")]
     [Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> UploadBill(int id, IFormFile bill)
