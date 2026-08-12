@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -255,20 +255,33 @@ import { Expense } from '../../models/models';
 
                 <!-- Bill -->
                 <ng-container matColumnDef="bill">
-                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Bill</th>
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Bills</th>
                   <td mat-cell *matCellDef="let e">
-                    @if (e.billUrl) {
-                      <a [href]="e.billUrl" target="_blank" mat-icon-button matTooltip="View Bill">
-                        <mat-icon class="text-green-600">attach_file</mat-icon>
-                      </a>
-                    } @else if (auth.isManager() || auth.isPlayer()) {
-                      <label class="cursor-pointer text-blue-500" matTooltip="Upload Bill">
-                        <mat-icon class="text-sm align-middle">upload</mat-icon>
-                        <input type="file" class="hidden" (change)="uploadBill(e.id, $event)">
-                      </label>
-                    } @else {
-                      <span class="text-gray-300 text-xs">—</span>
-                    }
+                    <div class="flex flex-col gap-0.5">
+                      <!-- Existing legacy single bill -->
+                      @if (e.billUrl && (!e.billUrls || e.billUrls.length === 0)) {
+                        <a [href]="e.billUrl" target="_blank" mat-icon-button matTooltip="View Bill">
+                          <mat-icon class="text-green-600" style="font-size:18px">receipt</mat-icon>
+                        </a>
+                      }
+                      <!-- Multiple bills -->
+                      @for (url of (e.billUrls || []); track url; let i = $index) {
+                        <a [href]="url" target="_blank" class="flex items-center gap-1 text-green-700 hover:underline text-xs"
+                          matTooltip="View Bill {{i+1}}">
+                          <mat-icon style="font-size:16px;width:16px;height:16px">receipt</mat-icon>
+                          Bill {{i+1}}
+                        </a>
+                      }
+                      <!-- Upload button for managers and players -->
+                      @if (auth.isManager() || auth.isPlayer()) {
+                        <label class="cursor-pointer text-blue-500 flex items-center gap-0.5 text-xs mt-0.5"
+                          matTooltip="Upload Bill(s)">
+                          <mat-icon style="font-size:16px;width:16px;height:16px">upload</mat-icon>
+                          <span>Add</span>
+                          <input type="file" class="hidden" multiple (change)="uploadBills(e.id, $event)">
+                        </label>
+                      }
+                    </div>
                   </td>
                 </ng-container>
 
@@ -501,9 +514,20 @@ export class ExpensesComponent implements OnInit {
     });
   }
 
-  uploadBill(id: number, event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
-    this.api.uploadBill(id, file).subscribe(() => this.snack.open('Bill uploaded!', '', {duration: 2000}));
+  uploadBills(id: number, event: Event) {
+    const files = (event.target as HTMLInputElement).files;
+    if (!files || files.length === 0) return;
+    const uploads = Array.from(files).map(file => this.api.uploadBill(id, file));
+    let completed = 0;
+    uploads.forEach(obs => obs.subscribe({
+      next: () => {
+        completed++;
+        if (completed === uploads.length) {
+          this.snack.open(`${uploads.length} bill(s) uploaded!`, '', { duration: 2000 });
+          this.load();
+        }
+      },
+      error: () => this.snack.open('Error uploading bill', 'Close', { duration: 3000 })
+    }));
   }
 }

@@ -63,7 +63,7 @@ public class ExpensesController(IExpenseService expenseService) : ControllerBase
     }
 
     [HttpPost("{id:int}/bill")]
-    [Authorize(Roles = "Admin,Manager")]
+    [Authorize(Roles = "Admin,Manager,Player")]
     public async Task<IActionResult> UploadBill(int id, IFormFile bill)
     {
         if (bill.Length == 0)

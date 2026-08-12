@@ -40,4 +40,6 @@ public class Expense
     [ForeignKey(nameof(ApprovedByUserId))]
     public ApplicationUser? ApprovedBy { get; set; }
     public DateTime? ApprovedAt { get; set; }
+
+    public ICollection<ExpenseBill> Bills { get; set; } = [];
 }

@@ -421,6 +421,33 @@ namespace PBCApp.Data.Migrations
                     b.ToTable("Expenses", (string)null);
                 });
 
+            modelBuilder.Entity("PBCApp.Models.ExpenseBill", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    b.Property<string>("DriveId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ExpenseId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpenseId");
+
+                    b.ToTable("ExpenseBills");
+                });
+
             modelBuilder.Entity("PBCApp.Models.Fee", b =>
                 {
                     b.Property<int>("Id")
@@ -1087,6 +1114,19 @@ namespace PBCApp.Data.Migrations
                     b.Navigation("ApprovedBy");
 
                     b.Navigation("Tournament");
+
+                    b.Navigation("Bills");
+                });
+
+            modelBuilder.Entity("PBCApp.Models.ExpenseBill", b =>
+                {
+                    b.HasOne("PBCApp.Models.Expense", "Expense")
+                        .WithMany("Bills")
+                        .HasForeignKey("ExpenseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Expense");
                 });
 
             modelBuilder.Entity("PBCApp.Models.Fee", b =>

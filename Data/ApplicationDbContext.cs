@@ -12,6 +12,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Attendance> Attendances => Set<Attendance>();
     public DbSet<Fee> Fees => Set<Fee>();
     public DbSet<Expense> Expenses => Set<Expense>();
+    public DbSet<ExpenseBill> ExpenseBills => Set<ExpenseBill>();
     public DbSet<Tournament> Tournaments => Set<Tournament>();
     public DbSet<TournamentFixture> TournamentFixtures => Set<TournamentFixture>();
     public DbSet<Match> Matches => Set<Match>();

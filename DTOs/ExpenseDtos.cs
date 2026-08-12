@@ -23,6 +23,7 @@ public class ExpenseResponse
     public DateOnly Date { get; set; }
     public string? Notes { get; set; }
     public string? BillUrl { get; set; }
+    public List<string> BillUrls { get; set; } = [];
     public string? TournamentName { get; set; }
     public string? CreatedByName { get; set; }
     public DateTime CreatedAt { get; set; }
