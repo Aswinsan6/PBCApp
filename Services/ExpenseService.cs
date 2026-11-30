@@ -155,6 +155,7 @@ public class ExpenseService(
             .Where(b => b.DriveId != null)
             .Select(b => $"https://drive.google.com/file/d/{b.DriveId}/view")
             .ToList(),
+        TournamentId = e.TournamentId,
         TournamentName = e.Tournament?.Name,
         CreatedByName = e.CreatedBy?.FullName,
         CreatedAt = e.CreatedAt,

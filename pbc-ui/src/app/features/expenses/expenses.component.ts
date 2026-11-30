@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { forkJoin } from 'rxjs';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
@@ -15,7 +16,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatBadgeModule } from '@angular/material/badge';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { Expense } from '../../models/models';
+import { Expense, Tournament } from '../../models/models';
 
 @Component({
   selector: 'app-expenses',
@@ -37,8 +38,8 @@ import { Expense } from '../../models/models';
             </button>
           }
           @if (auth.isManager()) {
-            <button mat-flat-button color="primary" (click)="openAddForm()">
-              <mat-icon>add</mat-icon> Add Expense
+            <button mat-flat-button color="primary" (click)="openTournamentForm()">
+              <mat-icon>add</mat-icon> Add Tournament
             </button>
           }
         </div>
@@ -55,6 +56,37 @@ import { Expense } from '../../models/models';
         </div>
       }
 
+      <!-- Add Tournament Form (Manager only) -->
+      @if (showTournamentForm && auth.isManager()) {
+        <mat-card class="p-4">
+          <h3 class="font-semibold mb-3 text-gray-700">New Tournament</h3>
+          <form [formGroup]="tournamentForm" (ngSubmit)="saveTournament()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <mat-form-field appearance="outline" class="col-span-full sm:col-span-2">
+              <mat-label>Tournament name *</mat-label>
+              <input matInput formControlName="name">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Start date *</mat-label>
+              <input matInput type="date" formControlName="startDate">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>End date *</mat-label>
+              <input matInput type="date" formControlName="endDate">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="col-span-full sm:col-span-2">
+              <mat-label>Venue</mat-label>
+              <input matInput formControlName="venue">
+            </mat-form-field>
+            <div class="flex gap-2 items-center col-span-full">
+              <button mat-flat-button color="primary" type="submit" [disabled]="tournamentForm.invalid">
+                <mat-icon>save</mat-icon> Save Tournament
+              </button>
+              <button mat-stroked-button type="button" (click)="showTournamentForm=false">Cancel</button>
+            </div>
+          </form>
+        </mat-card>
+      }
+
       <!-- Add / Edit Form (Manager only) -->
       @if (showForm && auth.isManager()) {
         <mat-card class="p-4">
@@ -63,6 +95,12 @@ import { Expense } from '../../models/models';
             <mat-form-field appearance="outline" class="col-span-full sm:col-span-2">
               <mat-label>Description *</mat-label>
               <input matInput formControlName="description">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Tournament</mat-label>
+              <mat-select formControlName="tournamentId">
+                @for (t of tournaments; track t.id) { <mat-option [value]="t.id">{{t.name}}</mat-option> }
+              </mat-select>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Category</mat-label>
@@ -105,6 +143,12 @@ import { Expense } from '../../models/models';
               <input matInput formControlName="description" placeholder="e.g. Court booking fee, Travel to Chennai">
             </mat-form-field>
             <mat-form-field appearance="outline">
+              <mat-label>Tournament</mat-label>
+              <mat-select formControlName="tournamentId">
+                @for (t of tournaments; track t.id) { <mat-option [value]="t.id">{{t.name}}</mat-option> }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
               <mat-label>Category</mat-label>
               <mat-select formControlName="category">
                 @for (c of categories; track c) { <mat-option [value]="c">{{c}}</mat-option> }
@@ -143,28 +187,18 @@ import { Expense } from '../../models/models';
       <!-- Tabs: All / Claims only -->
       @if (auth.isManager()) {
         <div class="flex gap-2">
-          <button mat-stroked-button [color]="activeTab === 'all' ? 'primary' : ''" (click)="activeTab='all'">
+          <button mat-stroked-button [color]="activeTab === 'all' ? 'primary' : ''" (click)="setTab('all')">
             All Expenses ({{expenses.length}})
           </button>
-          <button mat-stroked-button [color]="activeTab === 'claims' ? 'warn' : ''" (click)="activeTab='claims'">
+          <button mat-stroked-button [color]="activeTab === 'claims' ? 'warn' : ''" (click)="setTab('claims')">
             Claims Only ({{claimsOnly.length}})
           </button>
         </div>
       }
 
-      <!-- Expenses Table -->
-      <mat-card>
-        <mat-card-content>
-          @if (loading) {
-            <div class="flex justify-center py-10"><mat-spinner /></div>
-          } @else if (tableData.length === 0) {
-            <div class="text-center py-12 text-gray-400">
-              <mat-icon style="font-size:48px;width:48px;height:48px">receipt_long</mat-icon>
-              <p class="mt-2">{{ auth.isPlayer() ? 'No expenses yet. Submit a claim if you paid out-of-pocket.' : 'No expenses recorded yet.' }}</p>
-            </div>
-          } @else {
-            <div class="overflow-x-auto">
-              <table mat-table [dataSource]="tableData" class="w-full min-w-[900px]">
+      <!-- Expenses grid template (reused inside each tournament) -->
+      <ng-template #grid let-rows>
+              <table mat-table [dataSource]="rows" class="w-full min-w-[900px]">
 
                 <!-- Date -->
                 <ng-container matColumnDef="date">
@@ -320,16 +354,69 @@ import { Expense } from '../../models/models';
                   [class.bg-red-50]="r.isPlayerClaim && r.claimStatus === 'Rejected'"
                   class="hover:opacity-90 transition-colors"></tr>
               </table>
-            </div>
+      </ng-template>
 
-            <!-- Summary Bar -->
-            <div class="flex justify-between items-center px-4 py-3 bg-gray-50 border-t rounded-b font-semibold text-gray-800">
-              <span class="text-sm text-gray-500">{{tableData.length}} record(s)</span>
-              <span class="text-lg">Total: <span class="text-red-600">&#8377;{{tableTotal | number:'1.0-0'}}</span></span>
-            </div>
-          }
-        </mat-card-content>
-      </mat-card>
+      <!-- Tournament by tournament: names first, click to open that tournament's grid -->
+      @if (loading) {
+        <div class="flex justify-center py-10"><mat-spinner /></div>
+      } @else if (groups.length === 0) {
+        <mat-card>
+          <div class="text-center py-12 text-gray-400">
+            <mat-icon style="font-size:48px;width:48px;height:48px">receipt_long</mat-icon>
+            <p class="mt-2">{{ auth.isPlayer() ? 'No expenses yet. Submit a claim if you paid out-of-pocket.' : 'No expenses recorded yet.' }}</p>
+          </div>
+        </mat-card>
+      } @else {
+        @for (g of groups; track g.key) {
+          <mat-card>
+            <button type="button" (click)="toggle(g.key)"
+              class="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-gray-50">
+              <div class="flex items-center gap-2">
+                <mat-icon class="text-purple-600">{{ expandedKey === g.key ? 'expand_less' : 'expand_more' }}</mat-icon>
+                <span class="text-lg font-semibold text-gray-800">{{g.name}}</span>
+                <span class="text-xs text-gray-500">{{g.rows.length}} record(s)</span>
+              </div>
+              <span class="font-bold text-red-600">&#8377;{{g.total | number:'1.0-0'}}</span>
+            </button>
+            @if (expandedKey === g.key) {
+              <div class="border-t">
+                @if (auth.isManager() && g.key === 'none' && g.rows.length > 0) {
+                  <div class="flex flex-wrap items-center gap-3 px-4 pt-3 justify-end">
+                    <span class="text-sm text-gray-600">Move all {{g.rows.length}} record(s) to:</span>
+                    <select class="border rounded px-2 py-1 text-sm" [(ngModel)]="moveTargetId">
+                      @for (t of tournaments; track t.id) { <option [ngValue]="t.id">{{t.name}}</option> }
+                    </select>
+                    <button mat-flat-button color="primary" [disabled]="moving || !moveTargetId" (click)="moveAllUnassigned(g.rows)">
+                      <mat-icon>drive_file_move</mat-icon> {{ moving ? 'Moving...' : 'Move' }}
+                    </button>
+                  </div>
+                }
+                @if (auth.isManager() && g.key !== 'none') {
+                  <div class="flex justify-end px-4 pt-3">
+                    <button mat-flat-button color="primary" (click)="openAddForm(+g.key)">
+                      <mat-icon>add</mat-icon> Add Expense
+                    </button>
+                  </div>
+                }
+                @if (g.rows.length === 0) {
+                  <p class="text-center py-6 text-gray-400">No expenses for this tournament yet.</p>
+                } @else {
+                  <div class="overflow-x-auto">
+                    <ng-container *ngTemplateOutlet="grid; context: { $implicit: g.rows }"></ng-container>
+                  </div>
+                  <div class="flex justify-between items-center px-4 py-3 bg-gray-50 border-t rounded-b font-semibold text-gray-800">
+                    <span class="text-sm text-gray-500">{{g.rows.length}} record(s)</span>
+                    <span class="text-lg">Total: <span class="text-red-600">&#8377;{{g.total | number:'1.0-0'}}</span></span>
+                  </div>
+                }
+              </div>
+            }
+          </mat-card>
+        }
+        <div class="flex justify-end px-2 font-semibold text-gray-800">
+          Grand total: <span class="text-red-600 ml-2">&#8377;{{tableTotal | number:'1.0-0'}}</span>
+        </div>
+      }
     </div>
 
     <!-- Reject Claim Dialog (inline) -->
@@ -360,6 +447,10 @@ export class ExpensesComponent implements OnInit {
   rejectingId: number | null = null;
   rejectNote = '';
   activeTab: 'all' | 'claims' = 'all';
+  expandedKey: string | null = null;
+  showTournamentForm = false;
+  tournamentForm!: ReturnType<FormBuilder['group']>;
+  tournaments: Tournament[] = [];
 
   categories = ['CourtRent','Travel','Food','Hotel','Jersey','Basketballs','Referee','Medical','Miscellaneous'];
 
@@ -371,8 +462,78 @@ export class ExpensesComponent implements OnInit {
     return this.expenses.filter(e => e.isPlayerClaim);
   }
 
-  get tableData(): Expense[] {
-    return this.activeTab === 'claims' ? this.claimsOnly : this.expenses;
+  /** One entry per tournament (newest first), then "No tournament". Rebuilt by rebuild(). */
+  groups: { key: string; name: string; rows: Expense[]; total: number }[] = [];
+
+  tournamentKey(e: Expense): string {
+    if (e.tournamentId != null) return String(e.tournamentId);
+    // older API versions only send the name: match it to a known tournament
+    if (e.tournamentName) {
+      const t = this.tournaments.find(x => x.name === e.tournamentName);
+      if (t) return String(t.id);
+    }
+    return 'none';
+  }
+
+  rebuild() {
+    const source = this.activeTab === 'claims' ? this.claimsOnly : this.expenses;
+    const groups = this.tournaments.map(t => ({
+      key: String(t.id), name: t.name,
+      rows: source.filter(e => this.tournamentKey(e) === String(t.id)), total: 0
+    }));
+    const known = new Set(groups.map(g => g.key));
+    // expenses whose tournament isn't in the list (or has none)
+    const others = source.filter(e => !known.has(this.tournamentKey(e)));
+    const extra = new Map<string, { key: string; name: string; rows: Expense[]; total: number }>();
+    for (const e of others) {
+      const key = this.tournamentKey(e);
+      const g = extra.get(key) ?? { key, name: key === 'none' ? 'No tournament' : (e.tournamentName ?? 'Other tournament'), rows: [], total: 0 };
+      g.rows.push(e);
+      extra.set(key, g);
+    }
+    const all = [...groups, ...extra.values()];
+    for (const g of all) g.total = g.rows.reduce((s, e) => s + e.amount, 0);
+    this.groups = all;
+  }
+
+  moveTargetId: number | null = null;
+  moving = false;
+
+  moveAllUnassigned(rows: Expense[]) {
+    const target = this.tournaments.find(t => t.id === this.moveTargetId);
+    if (!target || rows.length === 0) return;
+    if (!confirm(`Move ${rows.length} expense(s) to "${target.name}"?`)) return;
+    this.moving = true;
+    const calls = rows.map(e => this.api.updateExpense(e.id, {
+      description: e.description,
+      category: e.category,
+      amount: e.amount,
+      date: e.date.slice(0, 10),
+      notes: e.notes ?? '',
+      tournamentId: target.id
+    }));
+    forkJoin(calls).subscribe({
+      next: () => {
+        this.moving = false;
+        this.snack.open(`${rows.length} expense(s) moved to ${target.name}`, '', { duration: 3000 });
+        this.expandedKey = String(target.id);
+        this.load();
+      },
+      error: () => {
+        this.moving = false;
+        this.snack.open('Some expenses could not be moved', 'Close', { duration: 4000 });
+        this.load();
+      }
+    });
+  }
+
+  toggle(key: string) {
+    this.expandedKey = this.expandedKey === key ? null : key;
+  }
+
+  setTab(tab: 'all' | 'claims') {
+    this.activeTab = tab;
+    this.rebuild();
   }
 
   get pendingClaimsCount(): number {
@@ -380,7 +541,7 @@ export class ExpensesComponent implements OnInit {
   }
 
   get tableTotal(): number {
-    return this.tableData.reduce((s, e) => s + e.amount, 0);
+    return this.groups.reduce((s, g) => s + g.total, 0);
   }
 
   form!: ReturnType<FormBuilder['group']>;
@@ -393,8 +554,15 @@ export class ExpensesComponent implements OnInit {
     private snack: MatSnackBar,
     private cdr: ChangeDetectorRef
   ) {
+    this.tournamentForm = this.fb.group({
+      name: ['', Validators.required],
+      venue: [''],
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required]
+    });
     this.form = this.fb.group({
       description: ['', Validators.required],
+      tournamentId: [null as number | null, Validators.required],
       category: ['Miscellaneous'],
       amount: [null as number | null, Validators.required],
       date: [new Date().toISOString().split('T')[0], Validators.required],
@@ -402,6 +570,7 @@ export class ExpensesComponent implements OnInit {
     });
     this.claimForm = this.fb.group({
       description: ['', Validators.required],
+      tournamentId: [null as number | null, Validators.required],
       category: ['Miscellaneous'],
       amount: [null as number | null, [Validators.required, Validators.min(1)]],
       date: [new Date().toISOString().split('T')[0], Validators.required],
@@ -409,20 +578,57 @@ export class ExpensesComponent implements OnInit {
     });
   }
 
-  ngOnInit() { this.load(); }
+  ngOnInit() {
+    this.load();
+    this.api.getTournaments().subscribe({
+      next: t => {
+        // newest first so the latest tournament is the easiest to pick
+        this.tournaments = [...t].sort((a, b) => b.startDate.localeCompare(a.startDate));
+        this.moveTargetId = this.tournaments.find(x => /freedom trophy/i.test(x.name))?.id ?? this.tournaments[0]?.id ?? null;
+        this.rebuild();
+        this.cdr.detectChanges();
+      }
+    });
+  }
 
   load() {
     this.loading = true;
     this.api.getExpenses().subscribe({
-      next: e => { this.expenses = e; this.loading = false; this.cdr.detectChanges(); },
+      next: e => { this.expenses = e; this.rebuild(); this.loading = false; this.cdr.detectChanges(); },
       error: () => { this.loading = false; this.cdr.detectChanges(); }
     });
   }
 
-  openAddForm() {
+  openTournamentForm() {
+    this.tournamentForm.reset({ name: '', venue: '', startDate: new Date().toISOString().split('T')[0], endDate: new Date().toISOString().split('T')[0] });
+    this.showTournamentForm = true;
+    this.showForm = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  saveTournament() {
+    this.api.createTournament(this.tournamentForm.value).subscribe({
+      next: t => {
+        this.snack.open('Tournament added!', '', { duration: 2000 });
+        this.showTournamentForm = false;
+        this.api.getTournaments().subscribe(list => {
+          this.tournaments = [...list].sort((a, b) => b.startDate.localeCompare(a.startDate));
+          this.expandedKey = String(t.id);
+          this.rebuild();
+          this.cdr.detectChanges();
+        });
+      },
+      error: () => this.snack.open('Error adding tournament', 'Close', { duration: 3000 })
+    });
+  }
+
+  openAddForm(tournamentId?: number) {
     this.editingId = null;
-    this.form.reset({ category: 'Miscellaneous', date: new Date().toISOString().split('T')[0] });
+    // default to the tournament currently being viewed (or the latest one)
+    this.form.reset({ category: 'Miscellaneous', tournamentId: tournamentId ?? null, date: new Date().toISOString().split('T')[0] });
     this.showForm = true;
+    this.showTournamentForm = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     this.showClaimForm = false;
   }
 
@@ -436,6 +642,7 @@ export class ExpensesComponent implements OnInit {
     this.editingId = e.id;
     this.form.setValue({
       description: e.description,
+      tournamentId: this.tournamentKey(e) === 'none' ? null : Number(this.tournamentKey(e)),
       category: e.category,
       amount: e.amount,
       date: e.date.slice(0, 10),

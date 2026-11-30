@@ -59,7 +59,7 @@ export interface FeeSummary {
 export interface Expense {
   id: number; description: string; category: string; amount: number;
   date: string; notes?: string; billUrl?: string; billUrls?: string[];
-  tournamentName?: string; createdByName?: string; createdAt: string;
+  tournamentId?: number; tournamentName?: string; createdByName?: string; createdAt: string;
   isPlayerClaim: boolean; claimStatus: string; claimNotes?: string;
   approvedByName?: string; approvedAt?: string;
 }
