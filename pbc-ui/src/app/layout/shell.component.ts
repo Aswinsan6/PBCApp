@@ -14,7 +14,7 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
   imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule,
     MatIconModule, MatButtonModule, MatMenuModule],
   styles: [`
-    :host { display: flex; height: 100vh; overflow: hidden; }
+    :host { display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
     .sidebar {
       width: 240px; min-width: 240px; background: #111827;
       color: white; display: flex; flex-direction: column;
@@ -39,7 +39,9 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
     .nav-item mat-icon { font-size: 20px; width: 20px; height: 20px; }
     .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 99; }
     @media (max-width: 767px) {
-      .sidebar { position: fixed; height: 100vh; }
+      .sidebar { position: fixed; height: 100vh; height: 100dvh; }
+      .sidebar.hidden-mobile { height: 100dvh; }
+      .topbar-name { display: none; }
     }
   `],
   template: `
@@ -97,7 +99,10 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
           <img src="assets/images/Logopbc.jpeg" alt="PBC" style="width:28px;height:28px;object-fit:contain">
           PBC Management System
         </span>
-        <span style="font-size:13px;color:#6b7280">{{auth.user()?.fullName}}</span>
+        <span class="topbar-name" style="font-size:13px;color:#6b7280">{{auth.user()?.fullName}}</span>
+        <button mat-icon-button (click)="auth.logout()" title="Logout" aria-label="Logout" style="margin-left:4px">
+          <mat-icon>logout</mat-icon>
+        </button>
       </div>
 
       <!-- Page content -->
