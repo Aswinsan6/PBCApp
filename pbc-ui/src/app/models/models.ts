@@ -137,3 +137,14 @@ export interface Report {
   toDate: string; format: string; downloadUrl?: string;
   generatedByName?: string; generatedAt: string;
 }
+
+// ── Gallery & Documents ────────────────────────────────────────────────────────
+export interface GalleryPhoto {
+  id: number; caption?: string; fileName: string; contentType: string; sizeBytes: number;
+  tournamentId?: number; tournamentName?: string; uploadedByName?: string; uploadedAt: string;
+}
+
+export interface DocumentItem {
+  id: number; title: string; category: string; description?: string; fileName: string;
+  contentType: string; sizeBytes: number; uploadedByName?: string; uploadedAt: string;
+}

@@ -5,7 +5,7 @@ import { map, catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ApiResponse, Dashboard, Player, PlayerList, AttendanceRecord,
   AttendanceSummary, Fee, FeeSummary, Expense, Tournament, Fixture,
-  Match, Jersey, Equipment, Sponsor, Report } from '../models/models';
+  Match, Jersey, Equipment, Sponsor, Report, GalleryPhoto, DocumentItem } from '../models/models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -86,6 +86,31 @@ export class ApiService {
     const fd = new FormData(); fd.append('bill', file);
     return this.http.post<ApiResponse<any>>(`${this.base}/expenses/${id}/bill`, fd).pipe(map(r => r.data));
   }
+
+  // Gallery
+  getGallery = (tournamentId?: number) => this.get<GalleryPhoto[]>('/gallery', { tournamentId });
+  uploadGallery(files: File[], caption: string, tournamentId: number | null): Observable<any> {
+    const fd = new FormData();
+    files.forEach(f => fd.append('files', f, f.name));
+    if (caption) fd.append('caption', caption);
+    if (tournamentId != null) fd.append('tournamentId', String(tournamentId));
+    return this.http.post<ApiResponse<any>>(`${this.base}/gallery`, fd).pipe(map(r => r.data));
+  }
+  deleteGalleryPhoto = (id: number) => this.delete<any>(`/gallery/${id}`);
+  getGalleryFile = (id: number) => this.http.get(`${this.base}/gallery/${id}/file`, { responseType: 'blob' });
+
+  // Documents
+  getDocuments = () => this.get<DocumentItem[]>('/documents');
+  uploadDocument(file: File, title: string, category: string, description: string): Observable<any> {
+    const fd = new FormData();
+    fd.append('file', file, file.name);
+    if (title) fd.append('title', title);
+    fd.append('category', category);
+    if (description) fd.append('description', description);
+    return this.http.post<ApiResponse<any>>(`${this.base}/documents`, fd).pipe(map(r => r.data));
+  }
+  deleteDocument = (id: number) => this.delete<any>(`/documents/${id}`);
+  getDocumentFile = (id: number) => this.http.get(`${this.base}/documents/${id}/file`, { responseType: 'blob' });
 
   // Tournaments
   getTournaments = () => this.get<Tournament[]>('/tournaments');

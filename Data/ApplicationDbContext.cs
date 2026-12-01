@@ -22,6 +22,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Sponsor> Sponsors => Set<Sponsor>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<DriveBackup> DriveBackups => Set<DriveBackup>();
+    public DbSet<GalleryPhoto> GalleryPhotos => Set<GalleryPhoto>();
+    public DbSet<DocumentFile> DocumentFiles => Set<DocumentFile>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -142,6 +144,30 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             e.HasOne(r => r.GeneratedBy)
              .WithMany()
              .HasForeignKey(r => r.GeneratedByUserId)
+             .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // Gallery photo
+        builder.Entity<GalleryPhoto>(e =>
+        {
+            e.HasIndex(p => p.UploadedAt);
+            e.HasOne(p => p.Tournament)
+             .WithMany()
+             .HasForeignKey(p => p.TournamentId)
+             .OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(p => p.UploadedBy)
+             .WithMany()
+             .HasForeignKey(p => p.UploadedByUserId)
+             .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // Document file
+        builder.Entity<DocumentFile>(e =>
+        {
+            e.HasIndex(d => d.UploadedAt);
+            e.HasOne(d => d.UploadedBy)
+             .WithMany()
+             .HasForeignKey(d => d.UploadedByUserId)
              .OnDelete(DeleteBehavior.SetNull);
         });
 
