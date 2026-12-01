@@ -102,6 +102,48 @@ public class TournamentService(ApplicationDbContext db) : ITournamentService
         };
     }
 
+    public async Task<FixtureResponse?> UpdateFixtureAsync(int fixtureId, CreateFixtureRequest request)
+    {
+        var fixture = await db.TournamentFixtures
+            .Include(f => f.Tournament)
+            .Include(f => f.BestPlayer)
+            .FirstOrDefaultAsync(f => f.Id == fixtureId);
+        if (fixture == null) return null;
+
+        fixture.Opponent = request.Opponent;
+        fixture.MatchDate = request.MatchDate;
+        fixture.MatchTime = request.MatchTime;
+        fixture.Venue = request.Venue;
+        await db.SaveChangesAsync();
+
+        return new FixtureResponse
+        {
+            Id = fixture.Id,
+            TournamentId = fixture.TournamentId,
+            TournamentName = fixture.Tournament?.Name ?? string.Empty,
+            Opponent = fixture.Opponent,
+            MatchDate = fixture.MatchDate,
+            MatchTime = fixture.MatchTime,
+            Venue = fixture.Venue,
+            OurScore = fixture.OurScore,
+            OpponentScore = fixture.OpponentScore,
+            IsWon = fixture.IsWon,
+            BestPlayerId = fixture.BestPlayerId,
+            BestPlayerName = fixture.BestPlayer?.FullName,
+            YouTubeUrl = fixture.YouTubeUrl,
+            Notes = fixture.Notes
+        };
+    }
+
+    public async Task<bool> DeleteFixtureAsync(int fixtureId)
+    {
+        var fixture = await db.TournamentFixtures.FindAsync(fixtureId);
+        if (fixture == null) return false;
+        db.TournamentFixtures.Remove(fixture);
+        await db.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<FixtureResponse?> UpdateFixtureResultAsync(int fixtureId, UpdateFixtureResultRequest request)
     {
         var fixture = await db.TournamentFixtures

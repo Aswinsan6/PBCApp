@@ -121,7 +121,7 @@ import { Tournament, Fixture, PlayerList } from '../../models/models';
                   <!-- Add Fixture Form -->
                   @if (fixtureFormTournamentId === t.id) {
                     <mat-card class="p-3 bg-white">
-                      <h4 class="font-medium text-gray-600 mb-2 text-sm">New Match</h4>
+                      <h4 class="font-medium text-gray-600 mb-2 text-sm">{{ editingFixtureId ? 'Edit Match' : 'New Match' }}</h4>
                       <form [formGroup]="fixtureForm" (ngSubmit)="submitFixture()" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <mat-form-field appearance="outline" class="col-span-full">
                           <mat-label>Opponent Team *</mat-label>
@@ -140,8 +140,10 @@ import { Tournament, Fixture, PlayerList } from '../../models/models';
                           <input matInput formControlName="venue">
                         </mat-form-field>
                         <div class="flex gap-2 col-span-full">
-                          <button mat-flat-button color="primary" type="submit" [disabled]="fixtureForm.invalid">Add Match</button>
-                          <button mat-stroked-button type="button" (click)="fixtureFormTournamentId=null">Cancel</button>
+                          <button mat-flat-button color="primary" type="submit" [disabled]="fixtureForm.invalid || savingFixture">
+                            {{ savingFixture ? 'Saving...' : (editingFixtureId ? 'Update Match' : 'Add Match') }}
+                          </button>
+                          <button mat-stroked-button type="button" (click)="cancelFixtureForm()">Cancel</button>
                         </div>
                       </form>
                     </mat-card>
@@ -202,6 +204,14 @@ import { Tournament, Fixture, PlayerList } from '../../models/models';
                                   <mat-icon class="text-sm">edit</mat-icon>
                                   {{f.ourScore !== undefined && f.ourScore !== null ? 'Edit Score' : 'Enter Score'}}
                                 </button>
+                                <div class="flex gap-1">
+                                  <button mat-stroked-button (click)="editFixture(f)" class="text-xs whitespace-nowrap">
+                                    <mat-icon class="text-sm">edit_calendar</mat-icon> Edit Match
+                                  </button>
+                                  <button mat-stroked-button color="warn" (click)="deleteFixture(f)" class="text-xs whitespace-nowrap">
+                                    <mat-icon class="text-sm">delete</mat-icon> Delete
+                                  </button>
+                                </div>
                               </div>
                             }
                           </div>
@@ -349,20 +359,65 @@ export class TournamentsComponent implements OnInit {
     });
   }
 
+  editingFixtureId: number | null = null;
+  savingFixture = false;
+
   openFixtureForm(tournamentId: number) {
+    this.editingFixtureId = null;
     this.fixtureFormTournamentId = tournamentId;
     this.fixtureForm.reset();
   }
 
+  editFixture(f: Fixture) {
+    this.editingFixtureId = f.id;
+    this.fixtureFormTournamentId = f.tournamentId;
+    this.fixtureForm.reset({
+      opponent: f.opponent,
+      matchDate: f.matchDate.slice(0, 10),
+      matchTime: f.matchTime ? f.matchTime.slice(0, 5) : '',
+      venue: f.venue ?? ''
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelFixtureForm() {
+    this.fixtureFormTournamentId = null;
+    this.editingFixtureId = null;
+  }
+
   submitFixture() {
-    this.api.addFixture({ ...this.fixtureForm.value, tournamentId: this.fixtureFormTournamentId }).subscribe({
+    if (this.savingFixture) return; // ignore double clicks / double submits
+    this.savingFixture = true;
+    const body = { ...this.fixtureForm.value, matchTime: this.fixtureForm.value.matchTime || null, tournamentId: this.fixtureFormTournamentId };
+    const call = this.editingFixtureId
+      ? this.api.updateFixture(this.editingFixtureId, body)
+      : this.api.addFixture(body);
+    const editing = !!this.editingFixtureId;
+    call.subscribe({
       next: () => {
-        this.snack.open('Match added!', '', { duration: 2000 });
-        this.fixtureFormTournamentId = null;
+        this.savingFixture = false;
+        this.snack.open(editing ? 'Match updated!' : 'Match added!', '', { duration: 2000 });
+        this.cancelFixtureForm();
         if (this.expandedId) this.loadFixtures(this.expandedId);
         this.load();
       },
-      error: () => this.snack.open('Error adding match', 'Close', { duration: 3000 })
+      error: () => {
+        this.savingFixture = false;
+        this.cdr.detectChanges();
+        this.snack.open(editing ? 'Error updating match' : 'Error adding match', 'Close', { duration: 3000 });
+      }
+    });
+  }
+
+  deleteFixture(f: Fixture) {
+    if (!confirm(`Delete match vs ${f.opponent} on ${f.matchDate.slice(0, 10)}?`)) return;
+    this.api.deleteFixture(f.id).subscribe({
+      next: () => {
+        this.snack.open('Match deleted', '', { duration: 2000 });
+        if (this.expandedId) this.loadFixtures(this.expandedId);
+        this.load();
+      },
+      error: () => this.snack.open('Error deleting match', 'Close', { duration: 3000 })
     });
   }
 

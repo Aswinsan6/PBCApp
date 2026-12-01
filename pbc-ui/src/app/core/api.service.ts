@@ -94,6 +94,8 @@ export class ApiService {
   updateTournament = (id: number, body: any) => this.put<Tournament>(`/tournaments/${id}`, body);
   deleteTournament = (id: number) => this.delete<any>(`/tournaments/${id}`);
   addFixture = (body: any) => this.post<Fixture>('/tournaments/fixtures', body);
+  updateFixture = (id: number, body: any) => this.put<Fixture>(`/tournaments/fixtures/${id}`, body);
+  deleteFixture = (id: number) => this.delete<any>(`/tournaments/fixtures/${id}`);
   updateFixtureResult = (id: number, body: any) => this.put<Fixture>(`/tournaments/fixtures/${id}/result`, body);
   getFixtures = (tournamentId: number) => this.get<Fixture[]>(`/tournaments/${tournamentId}/fixtures`);
 

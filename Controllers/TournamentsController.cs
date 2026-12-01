@@ -61,6 +61,26 @@ public class TournamentsController(ITournamentService tournamentService) : Contr
             ApiResponse<FixtureResponse>.Ok(fixture, "Fixture added successfully."));
     }
 
+    [HttpPut("fixtures/{fixtureId:int}")]
+    [Authorize(Roles = "Admin,Coach")]
+    public async Task<IActionResult> UpdateFixture(int fixtureId, [FromBody] CreateFixtureRequest request)
+    {
+        var fixture = await tournamentService.UpdateFixtureAsync(fixtureId, request);
+        return fixture == null
+            ? NotFound(ApiResponse<string>.Fail("Fixture not found."))
+            : Ok(ApiResponse<FixtureResponse>.Ok(fixture, "Fixture updated successfully."));
+    }
+
+    [HttpDelete("fixtures/{fixtureId:int}")]
+    [Authorize(Roles = "Admin,Coach")]
+    public async Task<IActionResult> DeleteFixture(int fixtureId)
+    {
+        var result = await tournamentService.DeleteFixtureAsync(fixtureId);
+        return result
+            ? Ok(ApiResponse<string>.Ok("ok", "Fixture deleted."))
+            : NotFound(ApiResponse<string>.Fail("Fixture not found."));
+    }
+
     [HttpPut("fixtures/{fixtureId:int}/result")]
     [Authorize(Roles = "Admin,Coach")]
     public async Task<IActionResult> UpdateFixtureResult(int fixtureId, [FromBody] UpdateFixtureResultRequest request)
