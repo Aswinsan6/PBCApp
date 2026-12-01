@@ -9,6 +9,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { describeError } from '../../core/http-error';
 import { GalleryPhoto, Tournament } from '../../models/models';
 
 @Component({
@@ -243,8 +244,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
       error: err => {
         this.uploading = false;
         this.cdr.detectChanges();
-        const msg = err?.error?.message || 'Error uploading photos';
-        this.snack.open(msg, 'Close', { duration: 4000 });
+        this.snack.open(describeError(err, 'Error uploading photos'), 'Close', { duration: 10000 });
       }
     });
   }

@@ -9,6 +9,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { describeError } from '../../core/http-error';
 import { DocumentItem } from '../../models/models';
 
 @Component({
@@ -188,7 +189,7 @@ export class DocumentsComponent implements OnInit {
       error: err => {
         this.uploading = false;
         this.cdr.detectChanges();
-        this.snack.open(err?.error?.message || 'Error uploading document', 'Close', { duration: 4000 });
+        this.snack.open(describeError(err, 'Error uploading document'), 'Close', { duration: 10000 });
       }
     });
   }
