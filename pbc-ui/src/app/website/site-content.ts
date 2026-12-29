@@ -13,6 +13,7 @@ export const SITE = {
   contact: {
     email: '',        // e.g. 'hello@yourclub.com'
     phones: [         // shown in Contact section, tap-to-call
+      { label: 'Club Secretary — Dinesh Babu', number: '9677831080' },
       { label: 'Admin', number: '9566458256' },
       { label: 'Admin', number: '9789143008' }
     ],
@@ -72,7 +73,7 @@ export const SITE = {
   /** Team highlights — update names/roles to your real staff. */
   team: [
     { name: 'Head Coach', role: 'Coaching Staff', note: 'Leads training and game strategy.' },
-    { name: 'Club Manager', role: 'Management', note: 'Runs operations, fixtures and finances.' },
+    { name: 'Dinesh Babu', role: 'Club Secretary', note: 'Runs club operations, fixtures and member enquiries.' },
     { name: 'Team Captain', role: 'Players', note: 'Leads the squad on and off the court.' },
     { name: 'Volunteers', role: 'Community', note: 'The people who keep PBC moving.' }
   ],
