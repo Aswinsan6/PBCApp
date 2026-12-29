@@ -79,7 +79,15 @@ export const SITE = {
   gallery: [] as { src: string; alt: string }[],
 
   sponsors: [
-    { name: 'Shri Gangai Traders', role: 'Jersey Partner' }
+    { name: 'Artistic Builders & Interiors', role: 'Kit Partner — Navy Jersey & Polo' },
+    { name: 'Shri Gangai Traders', role: 'Kit Partner — Crimson Jersey' }
+  ],
+
+  /** Team kits. img: '' means use the built-in crimson jersey crop. */
+  kits: [
+    { name: 'Crimson Home Jersey', tag: 'Home', img: '', text: 'The signature PBC look — crimson with orange and white flame trims, and “Play · Unite · Rise” across the back.', sponsor: 'Shri Gangai Traders' },
+    { name: 'Navy & Gold Jersey', tag: 'Away', img: 'assets/images/kit-navy.jpg', text: 'A bold navy and gold kit with sharp chevron panels, custom name and number, and the PBC badge over the heart.', sponsor: 'Artistic Builders & Interiors' },
+    { name: 'Team Polo', tag: 'Off-court', img: 'assets/images/kit-polo.jpg', text: 'Grey, navy and orange polo for travel days, press events and everything off the court.', sponsor: 'Artistic Builders & Interiors' }
   ],
 
   faqs: [

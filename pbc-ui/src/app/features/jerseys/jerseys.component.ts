@@ -83,6 +83,25 @@ import { Jersey } from '../../models/models';
         </mat-card-content>
       </mat-card>
 
+      <!-- Team kits -->
+      <div>
+        <h2 class="text-lg font-bold text-gray-800 mb-2">Team Kits</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          @for (k of kits; track k.name) {
+            <mat-card class="overflow-hidden">
+              <div style="background:#fff;display:flex;align-items:center;justify-content:center;height:230px;padding:8px">
+                @if (k.img) { <img [src]="k.img" [alt]="k.name" style="max-height:100%;max-width:100%;object-fit:contain"> }
+                @else { <div style="height:100%;aspect-ratio:1150/1250;border-radius:10px;background:#2a2a2e url(assets/images/jerseypbc.jpeg) no-repeat;background-size:119.2% auto;background-position:49.8% 80%"></div> }
+              </div>
+              <div class="p-3">
+                <div class="font-bold text-gray-800">{{k.name}}</div>
+                <div class="text-xs text-gray-500 mt-1">Kit partner: <span class="font-semibold text-orange-600">{{k.sponsor}}</span></div>
+              </div>
+            </mat-card>
+          }
+        </div>
+      </div>
+
       @if (showForm && auth.isCoach()) {
         <mat-card class="p-4">
           <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -116,6 +135,11 @@ import { Jersey } from '../../models/models';
 export class JerseysComponent implements OnInit {
   jerseys: Jersey[] = [];
   loading = true; showForm = false;
+  kits = [
+    { name: 'Crimson Home Jersey', img: '', sponsor: 'Shri Gangai Traders' },
+    { name: 'Navy & Gold Jersey', img: 'assets/images/kit-navy.jpg', sponsor: 'Artistic Builders & Interiors' },
+    { name: 'Team Polo', img: 'assets/images/kit-polo.jpg', sponsor: 'Artistic Builders & Interiors' }
+  ];
 
   colors = [
     { name: 'Deep Red',   hex: '#8b0000' },

@@ -143,6 +143,32 @@ import { SITE } from './site-content';
       </div>
     </section>
 
+    <!-- ═════════ KITS ═════════ -->
+    <section id="kits" class="section dark kits">
+      <div class="wrap">
+        <div class="head reveal"><span class="kicker">The kit</span><h2 class="h2">Wear the PBC colours</h2>
+          <p class="lead">Three looks, one identity. Pick a kit to see it up close.</p></div>
+        <div class="kit-tabs reveal">
+          @for (k of kits; track k.name; let n = $index) {
+            <button [class.on]="kit()===n" (click)="kit.set(n)"><b>{{k.tag}}</b><span>{{k.name}}</span></button>
+          }
+        </div>
+        <div class="kit-stage reveal">
+          <div class="kit-view">
+            @if (kits[kit()].img) { <img [src]="kits[kit()].img" [alt]="kits[kit()].name + ' — Pollachi Basketball Club'"> }
+            @else { <div class="kit-red" role="img" aria-label="Crimson home jersey — Pollachi Basketball Club"></div> }
+          </div>
+          <div class="kit-info">
+            <span class="kicker">{{kits[kit()].tag}} kit</span>
+            <h3>{{kits[kit()].name}}</h3>
+            <p>{{kits[kit()].text}}</p>
+            <div class="kit-sponsor"><span class="mi">handshake</span><div><small>Kit partner</small><b>{{kits[kit()].sponsor}}</b></div></div>
+            <div class="cta-row"><a class="btn btn-fire" routerLink="/register">Join the Club <span class="mi">arrow_forward</span></a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ═════════ TEAM ═════════ -->
     <section id="team" class="section">
       <div class="wrap">
@@ -295,12 +321,12 @@ import { SITE } from './site-content';
 export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
   site = SITE; c = SITE.contact; about = SITE.about; slides = SITE.slides; programs = SITE.programs;
   values = SITE.values; team = SITE.team; sponsors = SITE.sponsors; faqs = SITE.faqs; facts_ = SITE.facts;
-  photos = SITE.gallery;
+  photos = SITE.gallery; kits = SITE.kits; kit = signal(0);
   placeholders = ['sports_basketball', 'emoji_events', 'groups', 'sports', 'celebration', 'military_tech', 'fitness_center', 'stadium', 'sports_score', 'whatshot'];
   year = new Date().getFullYear();
 
   navLinks = [
-    { id: 'about', label: 'About' }, { id: 'programs', label: 'Programs' }, { id: 'team', label: 'Team' },
+    { id: 'about', label: 'About' }, { id: 'programs', label: 'Programs' }, { id: 'kits', label: 'Kits' }, { id: 'team', label: 'Team' },
     { id: 'gallery', label: 'Gallery' }, { id: 'sponsors', label: 'Sponsors' }, { id: 'contact', label: 'Contact' }
   ];
 
