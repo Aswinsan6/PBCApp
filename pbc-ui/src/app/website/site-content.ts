@@ -15,7 +15,9 @@ export const SITE = {
     phones: [         // shown in Contact section, tap-to-call
       { label: 'Club Secretary — Dinesh Babu', number: '9677831080' },
       { label: 'Admin', number: '9566458256' },
-      { label: 'Admin', number: '9789143008' }
+      { label: 'Admin', number: '9789143008' },
+      { label: 'Admin', number: '7010805358' },
+      { label: 'Admin', number: '7502767747' }
     ],
     whatsapp: '919566458256', // floating chat button (digits, country code first)
     whatsappText: 'Hi Pollachi Basketball Club! I would like to know more about joining.',
