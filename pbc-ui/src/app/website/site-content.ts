@@ -27,13 +27,15 @@ export const SITE = {
 
   slides: [
     { eyebrow: 'Pollachi Basketball Club', title: 'PLAY. UNITE. RISE.', text: 'A home for every hooper in Pollachi — from first dribble to tournament night.',
-      cta: { label: 'Join the Club', link: '/register' }, cta2: { label: 'Explore', link: '#about' }, art: 'logo' },
+      cta: { label: 'Join the Club', link: '/register' }, cta2: { label: 'Explore', link: '#about' }, art: 'logo', bg: '' },
     { eyebrow: 'Built in Pollachi', title: 'PLAYED WITH HEART.', text: 'Discipline on the court, brotherhood off it. This is where a city learns to love the game.',
-      cta: { label: 'Our Programs', link: '#programs' }, cta2: { label: 'Meet the Team', link: '#team' }, art: 'ball' },
+      cta: { label: 'Our Programs', link: '#programs' }, cta2: { label: 'Meet the Team', link: '#team' }, art: 'ball', bg: 'assets/images/gallery/navy-team.jpg' },
     { eyebrow: 'Train like a champion', title: 'EARN EVERY POINT.', text: 'Structured practice, real coaching and match-day experience that turns potential into performance.',
-      cta: { label: 'See Training', link: '#programs' }, cta2: { label: 'Get in Touch', link: '#contact' }, art: 'court' },
+      cta: { label: 'See Training', link: '#programs' }, cta2: { label: 'Get in Touch', link: '#contact' }, art: 'court', bg: 'assets/images/gallery/polo-team.jpg' },
     { eyebrow: 'Wear the colours', title: 'THE PBC JERSEY.', text: 'Crimson, orange and white — the colours of a club that plays together and rises together.',
-      cta: { label: 'Join the Club', link: '/register' }, cta2: { label: 'Gallery', link: '#gallery' }, art: 'jersey' }
+      cta: { label: 'Join the Club', link: '/register' }, cta2: { label: 'Gallery', link: '#gallery' }, art: 'jersey', bg: '' },
+    { eyebrow: "Ramsun's Trophy · November 2026", title: 'RUNNERS-UP. RISING.', text: 'A 2nd-prize finish at a state-level tournament — proof of what a Pollachi team can do when it plays as one.',
+      cta: { label: 'Our Story', link: '#highlights' }, cta2: { label: 'Gallery', link: '#gallery' }, art: 'none', bg: 'assets/images/gallery/ramsun-stage.jpg' }
   ],
 
   about: {
@@ -76,7 +78,29 @@ export const SITE = {
   ],
 
   /** Add images like { src: 'assets/images/gallery/team1.jpg', alt: 'Team huddle' } */
-  gallery: [] as { src: string; alt: string }[],
+  highlight: {
+    kicker: 'Latest highlight',
+    title: "Ramsun's Trophy — 2nd Prize",
+    text: "In November 2026 the PBC squad travelled to the Ramsun's Trophy, a state-level basketball tournament held in memory of Rama Sadhasivam and Palaniyammal, and brought home the runners-up trophy.",
+    badges: [{ icon: 'emoji_events', label: '2nd Prize' }, { icon: 'payments', label: '₹20,000 prize money' }, { icon: 'location_on', label: 'State-level tournament' }, { icon: 'event', label: '20–22 Nov 2026' }],
+    photos: [
+      { src: 'assets/images/gallery/ramsun-stage.jpg', alt: "PBC receiving the runners-up trophy at Ramsun's Trophy" },
+      { src: 'assets/images/gallery/red-cheque.jpg', alt: 'PBC team with the 2nd prize cheque of ₹20,000' },
+      { src: 'assets/images/gallery/red-trophy.jpg', alt: "PBC squad in crimson with the Ramsun's Trophy" }
+    ]
+  },
+
+  /** fit: 'cover' crops to fill the tile, 'contain' shows the whole picture. */
+  gallery: [
+    { src: 'assets/images/gallery/ramsun-stage.jpg', alt: "PBC receiving the runners-up trophy at Ramsun's Trophy", fit: 'cover' },
+    { src: 'assets/images/gallery/red-trophy.jpg', alt: "PBC squad in crimson with the Ramsun's Trophy", fit: 'cover' },
+    { src: 'assets/images/gallery/night-lineup.jpg', alt: 'PBC squad lined up under the lights', fit: 'cover' },
+    { src: 'assets/images/gallery/red-cheque.jpg', alt: 'PBC team with the 2nd prize cheque of ₹20,000', fit: 'cover' },
+    { src: 'assets/images/gallery/polo-team.jpg', alt: 'PBC team in team polos with the trophy', fit: 'cover' },
+    { src: 'assets/images/gallery/navy-team.jpg', alt: 'PBC team in navy and gold jerseys', fit: 'cover' },
+    { src: 'assets/images/kit-navy.jpg', alt: 'PBC navy and gold jersey and shorts design', fit: 'contain' },
+    { src: 'assets/images/kit-polo.jpg', alt: 'PBC team polo design', fit: 'contain' }
+  ] as { src: string; alt: string; fit: string }[],
 
   sponsors: [
     { name: 'Artistic Builders & Interiors', role: 'Kit Partner — Navy Jersey & Polo' },

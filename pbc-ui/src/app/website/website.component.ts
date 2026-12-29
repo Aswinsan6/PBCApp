@@ -42,7 +42,7 @@ import { SITE } from './site-content';
              (touchstart)="touchX=$event.touches[0].clientX" (touchend)="swipe($event)">
       @for (s of slides; track $index) {
         <article class="slide" [class.on]="i()===$index" [attr.aria-hidden]="i()!==$index">
-          <div class="slide-bg"></div>
+          <div class="slide-bg" [class.photo]="s.bg" [style.--bg]="s.bg ? 'url(' + s.bg + ')' : null"></div>
           <div class="wrap slide-in">
             <div class="slide-copy">
               <span class="eyebrow">{{s.eyebrow}}</span>
@@ -55,7 +55,7 @@ import { SITE } from './site-content';
                 <a class="btn btn-ghost" [href]="s.cta2.link" (click)="go($event, s.cta2.link.slice(1))">{{s.cta2.label}}</a>
               </div>
             </div>
-            <div class="slide-art" aria-hidden="true">
+            <div class="slide-art" aria-hidden="true" [class.none]="s.bg">
               @switch (s.art) {
                 @case ('logo') { <div class="logo-orb"><img src="assets/images/Logopbc.jpeg" alt=""></div> }
                 @case ('jersey') { <div class="jersey-crop float"></div> }
@@ -102,6 +102,27 @@ import { SITE } from './site-content';
             @for (pt of about.points; track pt) { <li><span class="mi">check_circle</span>{{pt}}</li> }
           </ul>
           <a class="btn btn-fire" routerLink="/register">Become a member <span class="mi">arrow_forward</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ HIGHLIGHT ═════════ -->
+    <section id="highlights" class="section hl">
+      <div class="wrap hl-grid">
+        <div class="hl-photos reveal">
+          <button class="hl-p p1" (click)="open(hl.photos[0].src)"><img [src]="hl.photos[0].src" [alt]="hl.photos[0].alt" loading="lazy"></button>
+          <button class="hl-p p2" (click)="open(hl.photos[1].src)"><img [src]="hl.photos[1].src" [alt]="hl.photos[1].alt" loading="lazy"></button>
+          <button class="hl-p p3" (click)="open(hl.photos[2].src)"><img [src]="hl.photos[2].src" [alt]="hl.photos[2].alt" loading="lazy"></button>
+          <div class="hl-stamp"><span class="mi">emoji_events</span><b>2nd</b><small>PRIZE</small></div>
+        </div>
+        <div class="reveal">
+          <span class="kicker">{{hl.kicker}}</span>
+          <h2 class="h2">{{hl.title}}</h2>
+          <p class="lead">{{hl.text}}</p>
+          <div class="badges">
+            @for (b of hl.badges; track b.label) { <span><i class="mi">{{b.icon}}</i>{{b.label}}</span> }
+          </div>
+          <a class="btn btn-fire" href="#gallery" (click)="go($event,'gallery')">See the photos <span class="mi">arrow_forward</span></a>
         </div>
       </div>
     </section>
@@ -190,20 +211,19 @@ import { SITE } from './site-content';
         <div class="head reveal"><span class="kicker">Gallery</span><h2 class="h2">Life at PBC</h2>
           <p class="lead">Moments from the court, the crowd and the club.</p></div>
         <div class="gal">
-          @if (photos.length) {
-            @for (g of photos; track g.src; let k = $index) {
-              <button class="tile reveal" (click)="lightbox.set(k)"><img [src]="g.src" [alt]="g.alt" loading="lazy"></button>
-            }
-          } @else {
-            @for (t of placeholders; track $index) {
-              <div class="tile ph reveal" [class]="'ph'+($index%4)"><span class="mi">{{t}}</span></div>
-            }
+          @for (g of photos; track g.src; let k = $index) {
+            <button class="tile photo reveal" [class.contain]="g.fit==='contain'" (click)="lightbox.set(k)" [attr.aria-label]="'View '+g.alt"><img [src]="g.src" [alt]="g.alt" loading="lazy"></button>
+          }
+          @for (t of fillers(); track $index) {
+            <a class="tile ph reveal" [class]="'ph'+($index%4)" [routerLink]="t.link==='join' ? '/register' : null" [href]="t.link==='wa' ? wa(c.whatsapp) : null" [attr.target]="t.link==='wa' ? '_blank' : null" rel="noopener">
+              <span class="mi">{{t.icon}}</span>@if (t.label) { <b>{{t.label}}</b> }
+            </a>
           }
         </div>
       </div>
     </section>
 
-    @if (lightbox() !== null && photos.length) {
+    @if (lightbox() !== null) {
       <div class="lightbox" (click)="lightbox.set(null)">
         <img [src]="photos[lightbox()!].src" [alt]="photos[lightbox()!].alt">
         <button class="lb-close" aria-label="Close"><span class="mi">close</span></button>
@@ -322,7 +342,11 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
   site = SITE; c = SITE.contact; about = SITE.about; slides = SITE.slides; programs = SITE.programs;
   values = SITE.values; team = SITE.team; sponsors = SITE.sponsors; faqs = SITE.faqs; facts_ = SITE.facts;
   photos = SITE.gallery; kits = SITE.kits; kit = signal(0);
-  placeholders = ['sports_basketball', 'emoji_events', 'groups', 'sports', 'celebration', 'military_tech', 'fitness_center', 'stadium', 'sports_score', 'whatshot'];
+  hl = SITE.highlight;
+  placeholders = [
+    { icon: 'groups', label: 'Join the squad', link: 'join' }, { icon: 'photo_camera', label: 'Share your photos', link: 'wa' },
+    { icon: 'sports_basketball', label: '', link: '' }, { icon: 'emoji_events', label: '', link: '' }
+  ];
   year = new Date().getFullYear();
 
   navLinks = [
@@ -369,6 +393,10 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
     const n = num.length === 10 ? '91' + num : num;
     return `https://wa.me/${n}?text=${encodeURIComponent(this.c.whatsappText)}`;
   }
+
+  /** Colour tiles that pad the grid out to 10 so the layout never has holes. */
+  fillers() { return this.placeholders.slice(0, Math.max(0, 10 - this.photos.length)); }
+  open(src: string) { const k = this.photos.findIndex(p => p.src === src); if (k >= 0) this.lightbox.set(k); }
 
   next() { this.i.set((this.i() + 1) % this.slides.length); }
   prev() { this.i.set((this.i() - 1 + this.slides.length) % this.slides.length); }
