@@ -16,7 +16,8 @@ export const SITE = {
       { label: 'Admin', number: '9566458256' },
       { label: 'Admin', number: '9789143008' }
     ],
-    whatsapp: '',     // digits only with country code, e.g. '919876543210'
+    whatsapp: '919566458256', // floating chat button (digits, country code first)
+    whatsappText: 'Hi Pollachi Basketball Club! I would like to know more about joining.',
     instagram: '',    // full URL
     facebook: '',     // full URL
     youtube: '',      // full URL

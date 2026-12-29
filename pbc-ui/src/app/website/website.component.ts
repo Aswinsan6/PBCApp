@@ -232,11 +232,13 @@ import { SITE } from './site-content';
             <li><span class="mi">location_on</span><div><b>Find us</b>{{c.address}}</div></li>
             @if (c.phones.length) {
               <li><span class="mi">call</span><div><b>Call us</b>
-                @for (p of c.phones; track p.number) { <a class="phone" [href]="'tel:+91'+p.number">{{p.label}}: +91 {{p.number}}</a> }
+                @for (p of c.phones; track p.number) {
+                  <span class="phone-row"><a class="phone" [href]="'tel:+91'+p.number">{{p.label}}: +91 {{p.number}}</a>
+                  <a class="wa-mini" [href]="wa(p.number)" target="_blank" rel="noopener" aria-label="WhatsApp {{p.number}}" title="Chat on WhatsApp">WhatsApp</a></span>
+                }
               </div></li>
             }
             @if (c.email) { <li><span class="mi">mail</span><div><b>Email</b><a [href]="'mailto:'+c.email">{{c.email}}</a></div></li> }
-            @if (c.whatsapp) { <li><span class="mi">chat</span><div><b>WhatsApp</b><a [href]="'https://wa.me/'+c.whatsapp" target="_blank" rel="noopener">Message us</a></div></li> }
           </ul>
           <div class="socials">
             @if (c.instagram) { <a [href]="c.instagram" target="_blank" rel="noopener" aria-label="Instagram">IG</a> }
@@ -267,6 +269,13 @@ import { SITE } from './site-content';
         <div class="copy">© {{year}} Pollachi Basketball Club. All rights reserved.</div>
       </div>
     </footer>
+
+    @if (c.whatsapp) {
+      <a class="wa-fab" [href]="wa(c.whatsapp)" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp">
+        <span class="mi" style="font-size:28px">chat</span>
+        <span>Chat with us</span>
+      </a>
+    }
 
     <button class="to-top" [class.show]="scrolled()" aria-label="Back to top" (click)="go($event,'top')"><span class="mi">keyboard_arrow_up</span></button>
 
@@ -329,6 +338,11 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() { clearInterval(this.timer); this.io?.disconnect(); }
+
+  wa(num: string) {
+    const n = num.length === 10 ? '91' + num : num;
+    return `https://wa.me/${n}?text=${encodeURIComponent(this.c.whatsappText)}`;
+  }
 
   next() { this.i.set((this.i() + 1) % this.slides.length); }
   prev() { this.i.set((this.i() - 1 + this.slides.length) % this.slides.length); }
