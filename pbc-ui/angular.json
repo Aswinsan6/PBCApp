@@ -59,7 +59,8 @@
               }
             ],
             "styles": [
-              "src/styles.scss"
+              "src/styles.scss",
+              "src/app/website/website.scss"
             ]
           },
           "configurations": {

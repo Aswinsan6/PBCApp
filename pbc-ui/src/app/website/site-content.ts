@@ -1,0 +1,87 @@
+/**
+ * ALL public-website content lives here — edit this file to update the site.
+ * Leave a contact field as '' to hide it. Add real photos to src/assets/images/gallery/
+ * and list them in `gallery` (see the example) to replace the placeholder tiles.
+ */
+export const SITE = {
+  name: 'Pollachi Basketball Club',
+  short: 'PBC',
+  tagline: 'Play · Unite · Rise',
+  city: 'Pollachi, Tamil Nadu, India',
+  url: 'https://pollachibbc.netlify.app',
+
+  contact: {
+    email: '',        // e.g. 'hello@yourclub.com'
+    phone: '',        // e.g. '+91 98765 43210'
+    whatsapp: '',     // digits only with country code, e.g. '919876543210'
+    instagram: '',    // full URL
+    facebook: '',     // full URL
+    youtube: '',      // full URL
+    address: 'Pollachi, Coimbatore District, Tamil Nadu',
+    mapQuery: 'Pollachi, Tamil Nadu'
+  },
+
+  slides: [
+    { eyebrow: 'Pollachi Basketball Club', title: 'PLAY. UNITE. RISE.', text: 'A home for every hooper in Pollachi — from first dribble to tournament night.',
+      cta: { label: 'Join the Club', link: '/register' }, cta2: { label: 'Explore', link: '#about' }, art: 'logo' },
+    { eyebrow: 'Built in Pollachi', title: 'PLAYED WITH HEART.', text: 'Discipline on the court, brotherhood off it. This is where a city learns to love the game.',
+      cta: { label: 'Our Programs', link: '#programs' }, cta2: { label: 'Meet the Team', link: '#team' }, art: 'ball' },
+    { eyebrow: 'Train like a champion', title: 'EARN EVERY POINT.', text: 'Structured practice, real coaching and match-day experience that turns potential into performance.',
+      cta: { label: 'See Training', link: '#programs' }, cta2: { label: 'Get in Touch', link: '#contact' }, art: 'court' },
+    { eyebrow: 'Wear the colours', title: 'THE PBC JERSEY.', text: 'Crimson, orange and white — the colours of a club that plays together and rises together.',
+      cta: { label: 'Join the Club', link: '/register' }, cta2: { label: 'Gallery', link: '#gallery' }, art: 'jersey' }
+  ],
+
+  about: {
+    heading: 'More than a club. A community.',
+    paragraphs: [
+      'Pollachi Basketball Club brings players, families and fans together around one simple idea — that the game makes us better people.',
+      'We train regularly, compete in tournaments and open our doors to anyone with the hunger to learn. Whether you are lacing up for the first time or chasing a championship, there is a place for you in the PBC family.'
+    ],
+    points: ['Open to beginners and experienced players', 'Coach-led practice sessions', 'Tournament and friendly-match exposure', 'A strong culture of teamwork and respect']
+  },
+
+  facts: [
+    { value: 5, suffix: '', label: 'Players on court' },
+    { value: 4, suffix: '', label: 'Quarters to win' },
+    { value: 24, suffix: 's', label: 'Shot clock' },
+    { value: 100, suffix: '%', label: 'Heart, every game' }
+  ],
+
+  programs: [
+    { icon: 'sports_basketball', title: 'Skill Development', text: 'Dribbling, shooting, passing and footwork drills that build a strong foundation.' },
+    { icon: 'groups', title: 'Team Practice', text: 'Regular scrimmages and tactical sessions to sharpen game sense and chemistry.' },
+    { icon: 'emoji_events', title: 'Tournaments', text: 'Represent PBC in local and regional competitions and learn what it takes to win.' },
+    { icon: 'fitness_center', title: 'Fitness & Conditioning', text: 'Strength, speed and endurance training to keep every player game-ready.' },
+    { icon: 'school', title: 'Coaching & Mentoring', text: 'Guidance on and off the court — technique, discipline and sportsmanship.' },
+    { icon: 'volunteer_activism', title: 'Community Events', text: 'Fun games, meet-ups and outreach that grow basketball across Pollachi.' }
+  ],
+
+  values: [
+    { word: 'PLAY', text: 'Love the game. Compete hard, enjoy every possession.' },
+    { word: 'UNITE', text: 'One team, one family. We win and lose together.' },
+    { word: 'RISE', text: 'Every session, a little better than yesterday.' }
+  ],
+
+  /** Team highlights — update names/roles to your real staff. */
+  team: [
+    { name: 'Head Coach', role: 'Coaching Staff', note: 'Leads training and game strategy.' },
+    { name: 'Club Manager', role: 'Management', note: 'Runs operations, fixtures and finances.' },
+    { name: 'Team Captain', role: 'Players', note: 'Leads the squad on and off the court.' },
+    { name: 'Volunteers', role: 'Community', note: 'The people who keep PBC moving.' }
+  ],
+
+  /** Add images like { src: 'assets/images/gallery/team1.jpg', alt: 'Team huddle' } */
+  gallery: [] as { src: string; alt: string }[],
+
+  sponsors: [
+    { name: 'Shri Gangai Traders', role: 'Jersey Partner' }
+  ],
+
+  faqs: [
+    { q: 'How do I join Pollachi Basketball Club?', a: 'Tap “Join the Club”, create your account and the club will get in touch. You can also contact us using the details below.' },
+    { q: 'Do I need prior experience?', a: 'No. We welcome beginners as well as experienced players, and train everyone at the right level.' },
+    { q: 'What is the PBC Portal?', a: 'The portal is the members’ area where the club manages players, attendance, fees, tournaments and more. Members log in from the Portal button in the menu.' },
+    { q: 'Can my business sponsor the club?', a: 'Yes — we love partnering with local businesses. Reach out through the contact section and we will share the options.' }
+  ]
+};
