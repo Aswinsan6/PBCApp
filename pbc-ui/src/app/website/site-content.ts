@@ -12,7 +12,10 @@ export const SITE = {
 
   contact: {
     email: '',        // e.g. 'hello@yourclub.com'
-    phone: '',        // e.g. '+91 98765 43210'
+    phones: [         // shown in Contact section, tap-to-call
+      { label: 'Admin', number: '9566458256' },
+      { label: 'Admin', number: '9789143008' }
+    ],
     whatsapp: '',     // digits only with country code, e.g. '919876543210'
     instagram: '',    // full URL
     facebook: '',     // full URL

@@ -230,7 +230,11 @@ import { SITE } from './site-content';
           <p class="lead">Questions about joining, training or sponsorship? Reach out — we'd love to hear from you.</p>
           <ul class="info">
             <li><span class="mi">location_on</span><div><b>Find us</b>{{c.address}}</div></li>
-            @if (c.phone) { <li><span class="mi">call</span><div><b>Phone</b><a [href]="'tel:'+c.phone">{{c.phone}}</a></div></li> }
+            @if (c.phones.length) {
+              <li><span class="mi">call</span><div><b>Call us</b>
+                @for (p of c.phones; track p.number) { <a class="phone" [href]="'tel:+91'+p.number">{{p.label}}: +91 {{p.number}}</a> }
+              </div></li>
+            }
             @if (c.email) { <li><span class="mi">mail</span><div><b>Email</b><a [href]="'mailto:'+c.email">{{c.email}}</a></div></li> }
             @if (c.whatsapp) { <li><span class="mi">chat</span><div><b>WhatsApp</b><a [href]="'https://wa.me/'+c.whatsapp" target="_blank" rel="noopener">Message us</a></div></li> }
           </ul>
