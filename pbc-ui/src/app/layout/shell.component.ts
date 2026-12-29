@@ -1,4 +1,4 @@
-import { Component, signal, HostListener } from '@angular/core';
+import { Component, signal, HostListener, OnInit, OnDestroy } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -45,6 +45,22 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
     }
   `],
   template: `
+    <!-- Session timeout warning -->
+    @if (auth.sessionWarning() !== null) {
+      <div style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+        <div style="background:#fff;border-radius:16px;padding:26px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+          <mat-icon style="font-size:44px;width:44px;height:44px;color:#f97316">timer</mat-icon>
+          <h2 style="margin:8px 0 6px;font-size:20px;font-weight:700;color:#111827">Still there?</h2>
+          <p style="margin:0 0 18px;color:#6b7280;font-size:14px">For your security you'll be signed out in
+            <b style="color:#dc2626">{{auth.sessionWarning()}}s</b> because of inactivity.</p>
+          <div style="display:flex;gap:10px;justify-content:center">
+            <button mat-flat-button color="primary" (click)="auth.extendSession()">Stay signed in</button>
+            <button mat-stroked-button (click)="auth.logout()">Sign out</button>
+          </div>
+        </div>
+      </div>
+    }
+
     <!-- Mobile overlay -->
     @if (isMobile() && sidebarOpen()) {
       <div class="overlay" (click)="sidebarOpen.set(false)"></div>
@@ -112,7 +128,7 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
     </div>
   `
 })
-export class ShellComponent {
+export class ShellComponent implements OnInit, OnDestroy {
   isMobile = signal(window.innerWidth < 768);
   sidebarOpen = signal(window.innerWidth >= 768);
 
@@ -139,6 +155,9 @@ export class ShellComponent {
   }
 
   constructor(public auth: AuthService) {}
+
+  ngOnInit() { this.auth.startSessionWatch(); }
+  ngOnDestroy() { this.auth.stopSessionWatch(); }
 
   @HostListener('window:resize')
   onResize() {

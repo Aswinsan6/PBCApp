@@ -28,6 +28,11 @@ import { AuthService } from '../../core/auth.service';
             <p class="text-gray-400 text-xs italic">Play &bull; Unite &bull; Rise</p>
           </div>
 
+          @if (reason) {
+            <div style="display:flex;gap:8px;align-items:flex-start;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:16px">
+              <mat-icon style="font-size:18px;width:18px;height:18px;flex:none">info</mat-icon><span>{{reason}}</span>
+            </div>
+          }
           <form [formGroup]="form" (ngSubmit)="submit()">
             <mat-form-field appearance="outline" class="w-full mb-3">
               <mat-label>Email</mat-label>
@@ -66,6 +71,9 @@ export class LoginComponent {
   form!: ReturnType<FormBuilder['group']>;
   loading = false;
   showPwd = false;
+  reason = (() => {
+    try { const r = sessionStorage.getItem('pbc_logout_reason'); sessionStorage.removeItem('pbc_logout_reason'); return r; } catch { return null; }
+  })();
 
   constructor(private fb: FormBuilder, private auth: AuthService,
     private router: Router, private snack: MatSnackBar) {

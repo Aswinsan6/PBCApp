@@ -169,7 +169,7 @@ public class AuthService(
 
         await userManager.AddToRoleAsync(user, UserRole.Player.ToString());
         await notifier.NotifyAdminsAsync("New user self-registered",
-            $"{user.FullName} ({user.Email}) registered as a Player.");
+            $"{user.FullName} ({user.Email}) registered as a Player on {DateTime.UtcNow:dd MMM yyyy HH:mm} UTC.");
         return await GenerateTokensAsync(user);
     }
 

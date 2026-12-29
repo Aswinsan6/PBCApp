@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, HostListener, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, HostListener, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Title, Meta, DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -20,7 +20,9 @@ import { SITE } from './site-content';
           <span><b>POLLACHI</b><small>BASKETBALL CLUB</small></span>
         </a>
 
-        <nav class="links" [class.open]="menu()">
+        <div class="scrim" [class.show]="menu()" (click)="menu.set(false)"></div>
+        <nav class="links" [class.open]="menu()" aria-label="Main menu">
+          <div class="drawer-head"><span>MENU</span></div>
           @for (l of navLinks; track l.id) {
             <a [href]="'#'+l.id" [class.active]="active()===l.id" (click)="go($event,l.id)">{{l.label}}</a>
           }
@@ -379,6 +381,8 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(public auth: AuthService, private el: ElementRef<HTMLElement>,
               private title: Title, private meta: Meta, san: DomSanitizer) {
+    // lock page scroll while the mobile menu is open
+    effect(() => { document.body.style.overflow = this.menu() ? 'hidden' : ''; });
     this.mapUrl = san.bypassSecurityTrustResourceUrl(
       `https://www.google.com/maps?q=${encodeURIComponent(SITE.contact.mapQuery)}&output=embed`);
   }
@@ -402,7 +406,7 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
     this.onScroll();
   }
 
-  ngOnDestroy() { clearInterval(this.timer); this.io?.disconnect(); }
+  ngOnDestroy() { clearInterval(this.timer); this.io?.disconnect(); document.body.style.overflow = ''; }
 
   wa(num: string) {
     const n = num.length === 10 ? '91' + num : num;
