@@ -24,7 +24,7 @@ import { Jersey } from '../../models/models';
     <div class="space-y-4">
       <div class="flex justify-between items-center flex-wrap gap-3">
         <h1 class="text-2xl font-bold text-gray-800">Jerseys</h1>
-        @if (auth.isAdmin()) {
+        @if (auth.isCoach()) {
           <button mat-flat-button color="primary" (click)="showForm=!showForm"><mat-icon>add</mat-icon> Add Jersey</button>
         }
       </div>
@@ -83,7 +83,7 @@ import { Jersey } from '../../models/models';
         </mat-card-content>
       </mat-card>
 
-      @if (showForm && auth.isAdmin()) {
+      @if (showForm && auth.isCoach()) {
         <mat-card class="p-4">
           <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <mat-form-field appearance="outline"><mat-label>Jersey # *</mat-label><input matInput type="number" formControlName="jerseyNumber"></mat-form-field>

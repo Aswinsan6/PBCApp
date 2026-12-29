@@ -176,6 +176,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 // ── Application Services ───────────────────────────────────────────────────────
+builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPlayerService, PlayerService>();
 builder.Services.AddScoped<IAttendanceService, AttendanceService>();

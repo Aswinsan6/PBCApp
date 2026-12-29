@@ -151,6 +151,13 @@ export class ApiService {
   generateReport = (body: any) => this.post<Report>('/reports/generate', body);
   downloadReport = (id: number) => this.http.get(`${this.base}/reports/${id}/download`, { responseType: 'blob' });
 
+  // User management (Admin only)
+  getUsers = () => this.get<any[]>('/users');
+  createUser = (body: any) => this.post<any>('/users', body);
+  updateUser = (id: string, body: any) => this.put<any>(`/users/${id}`, body);
+  deleteUser = (id: string) => this.delete<any>(`/users/${id}`);
+  deleteSponsor = (id: number) => this.delete<any>(`/sponsors/${id}`);
+
   // Public self-registration
   registerPlayer = (body: { fullName: string; email: string; password: string }) =>
     this.post<any>('/auth/register-player', body);

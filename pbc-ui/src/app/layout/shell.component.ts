@@ -128,6 +128,7 @@ export class ShellComponent {
     { label: 'Equipment',   icon: 'sports',            route: '/equipment',   roles: ['Admin','Coach','Manager'] },
     { label: 'Sponsors',    icon: 'handshake',         route: '/sponsors',    roles: ['Admin','Coach','Manager'] },
     { label: 'Gallery',     icon: 'photo_library',     route: '/gallery' },
+    { label: 'Users',       icon: 'manage_accounts',   route: '/users',       roles: ['Admin'] },
     { label: 'Documents',   icon: 'folder_open',       route: '/documents' },
     { label: 'Reports',     icon: 'assessment',        route: '/reports',     roles: ['Admin','Coach','Manager'] },
   ];

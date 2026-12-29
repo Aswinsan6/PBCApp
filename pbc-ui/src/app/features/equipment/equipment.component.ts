@@ -24,16 +24,16 @@ import { Equipment } from '../../models/models';
     <div class="space-y-4">
       <div class="flex justify-between items-center flex-wrap gap-3">
         <h1 class="text-2xl font-bold text-gray-800">Equipment</h1>
-        @if (auth.isAdmin()) {
+        @if (auth.isCoach()) {
           <button mat-flat-button color="primary" (click)="showForm=!showForm"><mat-icon>add</mat-icon> Add Equipment</button>
         }
       </div>
 
-      @if (showForm && auth.isAdmin()) {
+      @if (showForm && auth.isCoach()) {
         <mat-card class="p-4">
           <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <mat-form-field appearance="outline"><mat-label>Name *</mat-label><input matInput formControlName="name"></mat-form-field>
-            <mat-form-field appearance="outline"><mat-label>Type</mat-label><input matInput formControlName="type"></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Type</mat-label><mat-select formControlName="type">@for (t of types; track t) { <mat-option [value]="t">{{t}}</mat-option> }</mat-select></mat-form-field>
             <mat-form-field appearance="outline"><mat-label>Quantity *</mat-label><input matInput type="number" formControlName="quantity"></mat-form-field>
             <mat-form-field appearance="outline"><mat-label>Condition</mat-label><mat-select formControlName="condition"><mat-option value="New">New</mat-option><mat-option value="Good">Good</mat-option><mat-option value="Fair">Fair</mat-option><mat-option value="Poor">Poor</mat-option></mat-select></mat-form-field>
             <mat-form-field appearance="outline"><mat-label>Notes</mat-label><input matInput formControlName="notes"></mat-form-field>
@@ -74,6 +74,7 @@ import { Equipment } from '../../models/models';
 export class EquipmentComponent implements OnInit {
   equipment: Equipment[] = [];
   loading = true; showForm = false;
+  types = ['Basketball', 'Cone', 'Whistle', 'Scoreboard', 'FirstAid', 'Pump', 'Bib', 'Other'];
 
   form!: ReturnType<FormBuilder['group']>;
 
@@ -82,5 +83,5 @@ export class EquipmentComponent implements OnInit {
   }
   ngOnInit() { this.load(); }
   load() { this.loading = true; this.api.getEquipment().subscribe({ next: e => { this.equipment = e; this.loading = false; this.cdr.detectChanges(); }, error: () => { this.loading = false; this.cdr.detectChanges(); } }); }
-  submit() { this.api.createEquipment(this.form.value).subscribe({ next: () => { this.snack.open('Equipment added!', '', {duration: 2000}); this.showForm = false; this.load(); }, error: () => this.snack.open('Error', 'Close', {duration: 3000}) }); }
+  submit() { this.api.createEquipment(this.form.value).subscribe({ next: () => { this.snack.open('Equipment added!', '', {duration: 2000}); this.showForm = false; this.load(); }, error: (err) => this.snack.open(err?.error?.message ?? 'Error adding equipment', 'Close', {duration: 4000}) }); }
 }

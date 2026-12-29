@@ -12,7 +12,8 @@ namespace PBCApp.Services;
 
 public class AuthService(
     UserManager<ApplicationUser> userManager,
-    IConfiguration configuration) : IAuthService
+    IConfiguration configuration,
+    INotificationService notifier) : IAuthService
 {
     public async Task<AuthResponse?> LoginAsync(LoginRequest request)
     {
@@ -41,6 +42,8 @@ public class AuthService(
         if (!result.Succeeded) return null;
 
         await userManager.AddToRoleAsync(user, role.ToString());
+        await notifier.NotifyAdminsAsync("New user added",
+            $"{user.FullName} ({user.Email}) was added with role {role} by an administrator.");
         return await GenerateTokensAsync(user);
     }
 
@@ -63,18 +66,30 @@ public class AuthService(
         var user = await userManager.FindByEmailAsync(email);
         if (user == null) return false;
 
+        if (!user.IsActive) return false;
+
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
-        // TODO: Send OTP/email via notification service
+        await notifier.SendAsync(user.Email!, "PBC password reset",
+            $"Hi {user.FullName},\n\nUse this reset code to set a new password (valid for a limited time):\n\n{token}\n\n" +
+            "If you did not request this, ignore this email.");
         return true;
     }
 
     public async Task<bool> ResetPasswordAsync(ResetPasswordRequest request)
     {
-        var user = await userManager.FindByEmailAsync(request.Email);
-        if (user == null) return false;
+        // The reset code (emailed to the account owner) is mandatory — Otp carries the Identity token.
+        if (string.IsNullOrWhiteSpace(request.Otp)) return false;
 
-        var token = await userManager.GeneratePasswordResetTokenAsync(user);
-        var result = await userManager.ResetPasswordAsync(user, token, request.NewPassword);
+        var user = await userManager.FindByEmailAsync(request.Email);
+        if (user == null || !user.IsActive) return false;
+
+        var result = await userManager.ResetPasswordAsync(user, request.Otp.Trim(), request.NewPassword);
+        if (result.Succeeded)
+        {
+            user.RefreshToken = null;
+            user.RefreshTokenExpiry = null;
+            await userManager.UpdateAsync(user);
+        }
         return result.Succeeded;
     }
 
@@ -153,6 +168,8 @@ public class AuthService(
         if (!result.Succeeded) return null;
 
         await userManager.AddToRoleAsync(user, UserRole.Player.ToString());
+        await notifier.NotifyAdminsAsync("New user self-registered",
+            $"{user.FullName} ({user.Email}) registered as a Player.");
         return await GenerateTokensAsync(user);
     }
 

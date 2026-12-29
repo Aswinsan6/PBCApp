@@ -22,12 +22,12 @@ import { Sponsor } from '../../models/models';
     <div class="space-y-4">
       <div class="flex justify-between items-center flex-wrap gap-3">
         <h1 class="text-2xl font-bold text-gray-800">Sponsors</h1>
-        @if (auth.isAdmin()) {
+        @if (auth.isManager()) {
           <button mat-flat-button color="primary" (click)="showForm=!showForm"><mat-icon>add</mat-icon> Add Sponsor</button>
         }
       </div>
 
-      @if (showForm && auth.isAdmin()) {
+      @if (showForm && auth.isManager()) {
         <mat-card class="p-4">
           <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <mat-form-field appearance="outline"><mat-label>Sponsor Name *</mat-label><input matInput formControlName="name"></mat-form-field>
@@ -65,6 +65,9 @@ import { Sponsor } from '../../models/models';
               @if (s.expiryDate) {
                 <div class="text-xs text-gray-400 mt-1">Expires: {{s.expiryDate | date:'dd MMM yyyy'}}</div>
               }
+              @if (auth.isAdmin()) {
+                <div class="mt-2 text-right"><button mat-stroked-button color="warn" (click)="remove(s)"><mat-icon>delete</mat-icon> Delete</button></div>
+              }
             </mat-card>
           }
         </div>
@@ -86,5 +89,17 @@ export class SponsorsComponent implements OnInit {
   }
   ngOnInit() { this.load(); }
   load() { this.loading = true; this.api.getSponsors().subscribe({ next: s => { this.sponsors = s; this.loading = false; this.cdr.detectChanges(); }, error: () => { this.loading = false; this.cdr.detectChanges(); } }); }
-  submit() { this.api.createSponsor(this.form.value).subscribe({ next: () => { this.snack.open('Sponsor added!', '', {duration: 2000}); this.showForm = false; this.load(); }, error: () => this.snack.open('Error', 'Close', {duration: 3000}) }); }
+  submit() {
+    const v = this.form.value;
+    // Empty strings can't bind to DateOnly?/string? the API expects — send null instead
+    const body = { ...v, expiryDate: v.expiryDate || null, contactPerson: v.contactPerson || null, contactMobile: v.contactMobile || null, email: v.email || null };
+    this.api.createSponsor(body).subscribe({
+      next: () => { this.snack.open('Sponsor added!', '', {duration: 2000}); this.showForm = false; this.form.reset({ name: '', amount: null, contactPerson: '', contactMobile: '', email: '', expiryDate: '' }); this.load(); },
+      error: (err) => this.snack.open(err?.error?.message ?? 'Error adding sponsor', 'Close', {duration: 4000})
+    });
+  }
+  remove(s: Sponsor) {
+    if (!confirm(`Delete sponsor ${s.name}?`)) return;
+    this.api.deleteSponsor(s.id).subscribe({ next: () => { this.snack.open('Sponsor deleted', '', {duration: 2000}); this.load(); }, error: (err) => this.snack.open(err?.error?.message ?? 'Error', 'Close', {duration: 3000}) });
+  }
 }
