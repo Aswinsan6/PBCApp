@@ -91,17 +91,24 @@ export const SITE = {
     ]
   },
 
-  /** fit: 'cover' crops to fill the tile, 'contain' shows the whole picture. */
+  /** fit: 'cover' crops to fill the tile, 'contain' shows the whole picture. thumb = small file for the grid; src opens in the viewer. */
   gallery: [
-    { src: 'assets/images/gallery/ramsun-stage.jpg', alt: "PBC receiving the runners-up trophy at Ramsun's Trophy", fit: 'cover' },
-    { src: 'assets/images/gallery/red-trophy.jpg', alt: "PBC squad in crimson with the Ramsun's Trophy", fit: 'cover' },
-    { src: 'assets/images/gallery/night-lineup.jpg', alt: 'PBC squad lined up under the lights', fit: 'cover' },
-    { src: 'assets/images/gallery/red-cheque.jpg', alt: 'PBC team with the 2nd prize cheque of ₹20,000', fit: 'cover' },
-    { src: 'assets/images/gallery/polo-team.jpg', alt: 'PBC team in team polos with the trophy', fit: 'cover' },
-    { src: 'assets/images/gallery/navy-team.jpg', alt: 'PBC team in navy and gold jerseys', fit: 'cover' },
-    { src: 'assets/images/kit-navy.jpg', alt: 'PBC navy and gold jersey and shorts design', fit: 'contain' },
-    { src: 'assets/images/kit-polo.jpg', alt: 'PBC team polo design', fit: 'contain' }
-  ] as { src: string; alt: string; fit: string }[],
+    { src: 'assets/images/gallery/ramsun-stage.jpg', thumb: 'assets/images/gallery/ramsun-stage-thumb.jpg', alt: "PBC receiving the runners-up trophy at Ramsun's Trophy", fit: 'cover' },
+    { src: 'assets/images/gallery/red-trophy.jpg', thumb: 'assets/images/gallery/red-trophy-thumb.jpg', alt: "PBC squad in crimson with the Ramsun's Trophy", fit: 'cover' },
+    { src: 'assets/images/gallery/night-lineup.jpg', thumb: 'assets/images/gallery/night-lineup-thumb.jpg', alt: 'PBC squad lined up under the lights', fit: 'cover' },
+    { src: 'assets/images/gallery/red-cheque.jpg', thumb: 'assets/images/gallery/red-cheque-thumb.jpg', alt: 'PBC team with the 2nd prize cheque of ₹20,000', fit: 'cover' },
+    { src: 'assets/images/gallery/polo-team.jpg', thumb: 'assets/images/gallery/polo-team-thumb.jpg', alt: 'PBC team in team polos with the trophy', fit: 'cover' },
+    { src: 'assets/images/gallery/navy-team.jpg', thumb: 'assets/images/gallery/navy-team-thumb.jpg', alt: 'PBC team in navy and gold jerseys', fit: 'cover' },
+    { src: 'assets/images/gallery/dharapuram-podium.jpg', thumb: 'assets/images/gallery/dharapuram-podium-thumb.jpg', alt: 'PBC receiving the 3rd prize trophy at the Dharapuram state-level tournament', fit: 'cover' },
+    { src: 'assets/images/kit-navy.jpg', thumb: '', alt: 'PBC navy and gold jersey and shorts design', fit: 'contain' },
+    { src: 'assets/images/kit-polo.jpg', thumb: '', alt: 'PBC team polo design', fit: 'contain' }
+  ] as { src: string; thumb: string; alt: string; fit: string }[],
+
+  /** Podium finishes shown under the highlight collage. */
+  results: [
+    { place: '2nd', title: "Ramsun's Trophy", sub: 'State-level tournament · 20–22 Nov 2026', prize: '₹20,000 prize money', photo: 'assets/images/gallery/ramsun-stage-thumb.jpg', full: 'assets/images/gallery/ramsun-stage.jpg' },
+    { place: '3rd', title: 'Dharapuram State-Level Tournament', sub: 'Dharapuram, Tamil Nadu · Recent', prize: '3rd Prize trophy', photo: 'assets/images/gallery/dharapuram-podium-thumb.jpg', full: 'assets/images/gallery/dharapuram-podium.jpg' }
+  ],
 
   sponsors: [
     { name: 'Artistic Builders & Interiors', role: 'Kit Partner — Navy Jersey & Polo' },

@@ -110,9 +110,9 @@ import { SITE } from './site-content';
     <section id="highlights" class="section hl">
       <div class="wrap hl-grid">
         <div class="hl-photos reveal">
-          <button class="hl-p p1" (click)="open(hl.photos[0].src)"><img [src]="hl.photos[0].src" [alt]="hl.photos[0].alt" loading="lazy"></button>
-          <button class="hl-p p2" (click)="open(hl.photos[1].src)"><img [src]="hl.photos[1].src" [alt]="hl.photos[1].alt" loading="lazy"></button>
-          <button class="hl-p p3" (click)="open(hl.photos[2].src)"><img [src]="hl.photos[2].src" [alt]="hl.photos[2].alt" loading="lazy"></button>
+          <button class="hl-p p1" (click)="open(hl.photos[0].src)"><img [src]="thumbOf(hl.photos[0].src)" [alt]="hl.photos[0].alt" loading="lazy"></button>
+          <button class="hl-p p2" (click)="open(hl.photos[1].src)"><img [src]="thumbOf(hl.photos[1].src)" [alt]="hl.photos[1].alt" loading="lazy"></button>
+          <button class="hl-p p3" (click)="open(hl.photos[2].src)"><img [src]="thumbOf(hl.photos[2].src)" [alt]="hl.photos[2].alt" loading="lazy"></button>
           <div class="hl-stamp"><span class="mi">emoji_events</span><b>2nd</b><small>PRIZE</small></div>
         </div>
         <div class="reveal">
@@ -123,6 +123,21 @@ import { SITE } from './site-content';
             @for (b of hl.badges; track b.label) { <span><i class="mi">{{b.icon}}</i>{{b.label}}</span> }
           </div>
           <a class="btn btn-fire" href="#gallery" (click)="go($event,'gallery')">See the photos <span class="mi">arrow_forward</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ PODIUM FINISHES ═════════ -->
+    <section class="podium">
+      <div class="wrap">
+        <div class="head reveal"><span class="kicker">On the podium</span><h2 class="h2">Recent results</h2></div>
+        <div class="results">
+          @for (r of results; track r.title) {
+            <article class="result reveal">
+              <button class="r-photo" (click)="open(r.full)" [attr.aria-label]="'View photo: '+r.title"><img [src]="r.photo" [alt]="r.title" loading="lazy"><span class="medal"><b>{{r.place}}</b><small>PRIZE</small></span></button>
+              <div class="r-body"><h3>{{r.title}}</h3><p>{{r.sub}}</p><span class="r-prize"><i class="mi">emoji_events</i>{{r.prize}}</span></div>
+            </article>
+          }
         </div>
       </div>
     </section>
@@ -212,7 +227,7 @@ import { SITE } from './site-content';
           <p class="lead">Moments from the court, the crowd and the club.</p></div>
         <div class="gal">
           @for (g of photos; track g.src; let k = $index) {
-            <button class="tile photo reveal" [class.contain]="g.fit==='contain'" (click)="lightbox.set(k)" [attr.aria-label]="'View '+g.alt"><img [src]="g.src" [alt]="g.alt" loading="lazy"></button>
+            <button class="tile photo reveal" [class.contain]="g.fit==='contain'" (click)="lightbox.set(k)" [attr.aria-label]="'View '+g.alt"><img [src]="g.thumb || g.src" [alt]="g.alt" loading="lazy"></button>
           }
           @for (t of fillers(); track $index) {
             <a class="tile ph reveal" [class]="'ph'+($index%4)" [routerLink]="t.link==='join' ? '/register' : null" [href]="t.link==='wa' ? wa(c.whatsapp) : null" [attr.target]="t.link==='wa' ? '_blank' : null" rel="noopener">
@@ -342,7 +357,7 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
   site = SITE; c = SITE.contact; about = SITE.about; slides = SITE.slides; programs = SITE.programs;
   values = SITE.values; team = SITE.team; sponsors = SITE.sponsors; faqs = SITE.faqs; facts_ = SITE.facts;
   photos = SITE.gallery; kits = SITE.kits; kit = signal(0);
-  hl = SITE.highlight;
+  hl = SITE.highlight; results = SITE.results;
   placeholders = [
     { icon: 'groups', label: 'Join the squad', link: 'join' }, { icon: 'photo_camera', label: 'Share your photos', link: 'wa' },
     { icon: 'sports_basketball', label: '', link: '' }, { icon: 'emoji_events', label: '', link: '' }
@@ -396,7 +411,8 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Colour tiles that pad the grid out to 10 so the layout never has holes. */
   fillers() { return this.placeholders.slice(0, Math.max(0, 10 - this.photos.length)); }
-  open(src: string) { const k = this.photos.findIndex(p => p.src === src); if (k >= 0) this.lightbox.set(k); }
+  thumbOf(src: string) { return src.replace('.jpg', '-thumb.jpg'); }
+  open(src: string) { src = src.replace('-thumb','');  const k = this.photos.findIndex(p => p.src === src); if (k >= 0) this.lightbox.set(k); }
 
   next() { this.i.set((this.i() + 1) % this.slides.length); }
   prev() { this.i.set((this.i() - 1 + this.slides.length) % this.slides.length); }
