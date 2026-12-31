@@ -1,3 +1,5 @@
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, HostListener, signal, computed, effect } from '@angular/core';
 import { warmUpApi } from '../core/warmup';
 import { CommonModule } from '@angular/common';
@@ -238,8 +240,42 @@ import { SITE } from './site-content';
             </a>
           }
         </div>
+
+        @if (ups().length) {
+          <div class="more-head reveal">
+            <h3>More from the club</h3>
+            <div class="chips">
+              <button [class.on]="upFilter() === null" (click)="setUpFilter(null)">All <small>{{ups().length}}</small></button>
+              @for (t of upTournaments(); track t.id) { <button [class.on]="upFilter() === t.id" (click)="setUpFilter(t.id)">{{t.name}}</button> }
+            </div>
+          </div>
+          <div class="up-grid">
+            @for (u of upShown(); track u.id; let k = $index) {
+              <button class="up-tile" (click)="upLb.set(k)" [attr.aria-label]="'View photo ' + (u.caption || '')">
+                <img [src]="upUrl(u.id)" [alt]="u.caption || 'PBC photo'" loading="lazy" decoding="async">
+                @if (u.caption || u.tournamentName) { <span>{{u.caption || u.tournamentName}}</span> }
+              </button>
+            }
+          </div>
+          @if (upShown().length < upFiltered().length) {
+            <div style="text-align:center;margin-top:22px">
+              <button class="btn btn-fire" (click)="upCount.set(upCount() + 12)">Load more photos <span class="mi">expand_more</span></button>
+              <div class="up-count">Showing {{upShown().length}} of {{upFiltered().length}}</div>
+            </div>
+          }
+        }
       </div>
     </section>
+
+    @if (upLb() !== null && upShown()[upLb()!]; as cur) {
+      <div class="lightbox up-lb" (click)="upLb.set(null)">
+        <img [src]="upUrl(cur.id)" [alt]="cur.caption || ''" (click)="$event.stopPropagation()">
+        <div class="up-cap" (click)="$event.stopPropagation()">@if (cur.caption) { <b>{{cur.caption}}</b> } <small>{{upLb()! + 1}} / {{upShown().length}}</small></div>
+        <button class="lb-close" aria-label="Close"><span class="mi">close</span></button>
+        <button class="lb-nav l" aria-label="Previous" (click)="upStep(-1); $event.stopPropagation()"><span class="mi">chevron_left</span></button>
+        <button class="lb-nav r" aria-label="Next" (click)="upStep(1); $event.stopPropagation()"><span class="mi">chevron_right</span></button>
+      </div>
+    }
 
     @if (lightbox() !== null) {
       <div class="lightbox" (click)="lightbox.set(null)">
@@ -359,6 +395,18 @@ import { SITE } from './site-content';
 export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
   site = SITE; c = SITE.contact; about = SITE.about; slides = SITE.slides; programs = SITE.programs;
   values = SITE.values; team = SITE.team; sponsors = SITE.sponsors; faqs = SITE.faqs; facts_ = SITE.facts;
+  // photos uploaded from the portal gallery (public feed)
+  ups = signal<any[]>([]); upFilter = signal<number | null>(null); upCount = signal(12); upLb = signal<number | null>(null);
+  upFiltered = computed(() => this.ups().filter(u => this.upFilter() === null || u.tournamentId === this.upFilter()));
+  upShown = computed(() => this.upFiltered().slice(0, this.upCount()));
+  upTournaments = computed(() => {
+    const m = new Map<number, string>();
+    this.ups().forEach(u => { if (u.tournamentId != null) m.set(u.tournamentId, u.tournamentName); });
+    return [...m].map(([id, name]) => ({ id, name }));
+  });
+  upUrl(id: number) { return `${environment.apiUrl}/public/gallery/${id}/file`; }
+  setUpFilter(id: number | null) { this.upFilter.set(id); this.upCount.set(12); }
+  upStep(d: number) { const n = this.upShown().length; if (n) this.upLb.set((this.upLb()! + d + n) % n); }
   photos = SITE.gallery; kits = SITE.kits; kit = signal(0);
   hl = SITE.highlight; results = SITE.results;
   placeholders = [
@@ -381,7 +429,7 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
   private timer?: any; private io?: IntersectionObserver; private counted = false;
 
   constructor(public auth: AuthService, private el: ElementRef<HTMLElement>,
-              private title: Title, private meta: Meta, san: DomSanitizer) {
+              private title: Title, private meta: Meta, san: DomSanitizer, private http: HttpClient) {
     warmUpApi();
     // lock page scroll while the mobile menu is open
     effect(() => { document.body.style.overflow = this.menu() ? 'hidden' : ''; });
@@ -390,6 +438,8 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.http.get<any>(`${environment.apiUrl}/public/gallery`).subscribe({
+      next: r => this.ups.set(r?.data ?? r?.Data ?? []), error: () => {} });
     this.title.setTitle('Pollachi Basketball Club (PBC) – Play · Unite · Rise | Basketball in Pollachi');
     this.meta.updateTag({ name: 'description', content: 'Pollachi Basketball Club (PBC) — the home of basketball in Pollachi, Tamil Nadu. Join our training programs, tournaments and community.' });
     this.timer = setInterval(() => { if (!this.paused && !document.hidden) this.next(); }, 6500);
@@ -456,5 +506,5 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
     this.active.set(cur);
   }
 
-  @HostListener('document:keydown.escape') esc() { this.lightbox.set(null); this.menu.set(false); }
+  @HostListener('document:keydown.escape') esc() { this.lightbox.set(null); this.upLb.set(null); this.menu.set(false); }
 }

@@ -43,6 +43,32 @@ public class GalleryController(IGalleryService gallery) : ControllerBase
             : NotFound(ApiResponse<string>.Fail("Photo not found."));
 }
 
+/// <summary>Public (no login) read-only view of the club gallery for the website.</summary>
+[ApiController]
+[Route("api/public/gallery")]
+[AllowAnonymous]
+public class PublicGalleryController(IGalleryService gallery) : ControllerBase
+{
+    [HttpGet]
+    public async Task<IActionResult> List([FromQuery] int? tournamentId)
+    {
+        var all = await gallery.GetAllAsync(tournamentId);
+        // never expose who uploaded
+        var items = all.Select(p => new { p.Id, p.Caption, p.TournamentId, p.TournamentName, p.UploadedAt }).ToList();
+        Response.Headers.CacheControl = "public, max-age=60";
+        return Ok(ApiResponse<object>.Ok(items));
+    }
+
+    [HttpGet("{id:int}/file")]
+    public async Task<IActionResult> File(int id)
+    {
+        var file = await gallery.GetFileAsync(id);
+        if (file == null) return NotFound();
+        Response.Headers.CacheControl = "public, max-age=604800, immutable";
+        return base.File(file.Data, file.ContentType);
+    }
+}
+
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
