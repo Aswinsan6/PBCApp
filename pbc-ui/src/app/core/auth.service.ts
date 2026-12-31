@@ -137,14 +137,14 @@ export class AuthService {
     this._user.set(data);
   }
 
-  logout() {
+  logout(to = '/login') {
     this.stopSessionWatch();
     this.http.post(`${environment.apiUrl}/auth/logout`, {}).subscribe({ error: () => {} });
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
     try { localStorage.removeItem(this.ACTIVITY_KEY); } catch {}
     this._user.set(null);
-    this.router.navigate(['/login']);
+    this.router.navigate([to]);
   }
 
   getToken(): string | null {
