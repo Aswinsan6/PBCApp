@@ -44,6 +44,13 @@ public class ExpensesController(IExpenseService expenseService) : ControllerBase
             : NotFound(ApiResponse<string>.Fail("Expense not found."));
     }
 
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> Delete(int id)
+        => await expenseService.DeleteAsync(id)
+            ? Ok(ApiResponse<string>.Ok("ok", "Expense deleted."))
+            : NotFound(ApiResponse<string>.Fail("Expense not found."));
+
     [HttpPost("claim")]
     public async Task<IActionResult> Claim([FromBody] ClaimExpenseRequest request)
     {

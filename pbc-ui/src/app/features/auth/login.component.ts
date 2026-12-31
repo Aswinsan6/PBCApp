@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { warmUpApi } from '../../core/warmup';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -77,6 +78,7 @@ export class LoginComponent {
 
   constructor(private fb: FormBuilder, private auth: AuthService,
     private router: Router, private snack: MatSnackBar) {
+    warmUpApi();
     this.form = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]

@@ -1,5 +1,6 @@
-import { Component, signal, HostListener, OnInit, OnDestroy } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, signal, HostListener, OnInit, OnDestroy, inject } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationStart, NavigationEnd, NavigationCancel, NavigationError } from '@angular/router';
+import { LoaderService } from '../core/loader.service';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -28,6 +29,23 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
       box-shadow: 0 1px 3px rgba(0,0,0,.1); flex-shrink: 0;
     }
     .page-content { flex: 1; overflow-y: auto; background: #f3f4f6; padding: 20px; }
+    .content-wrap { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .ball-overlay { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: rgba(243,244,246,.82); backdrop-filter: blur(2px); animation: fadein .15s ease; }
+    .ball-overlay span { font-size: 13px; font-weight: 600; letter-spacing: .15em; color: #c2410c; text-transform: uppercase; }
+    .ball-wrap { position: relative; width: 64px; height: 92px; }
+    .ball { position: absolute; left: 8px; bottom: 0; width: 48px; height: 48px; border-radius: 50%; animation: bounce .62s cubic-bezier(.3,0,.5,1) infinite alternate;
+      background: radial-gradient(circle at 32% 28%, #fb923c, #ea580c 60%, #9a3412); box-shadow: inset -4px -5px 8px rgba(0,0,0,.25); }
+    .ball::before, .ball::after { content: ''; position: absolute; background: #3b1d0a; opacity: .75; }
+    .ball::before { left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); }
+    .ball::after { top: 50%; left: 0; right: 0; height: 2px; transform: translateY(-50%); }
+    .ball i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(59,29,10,.7); clip-path: inset(0 0 0 0); }
+    .ball i::before, .ball i::after { content: ''; position: absolute; top: -2px; bottom: -2px; width: 60%; border: 2px solid rgba(59,29,10,.7); border-radius: 50%; }
+    .ball i::before { left: -42%; } .ball i::after { right: -42%; }
+    .shadow { position: absolute; left: 10px; bottom: -6px; width: 44px; height: 8px; border-radius: 50%; background: rgba(0,0,0,.28); animation: shadow .62s cubic-bezier(.3,0,.5,1) infinite alternate; }
+    @keyframes bounce { from { transform: translateY(-44px) rotate(0); } to { transform: translateY(0) rotate(200deg); } }
+    @keyframes shadow { from { transform: scale(.55); opacity: .3; } to { transform: scale(1); opacity: .9; } }
+    @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
     .nav-item {
       display: flex; align-items: center; gap: 12px;
       padding: 10px 16px; margin: 2px 8px; border-radius: 8px;
@@ -122,13 +140,27 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
       </div>
 
       <!-- Page content -->
-      <div class="page-content">
-        <router-outlet />
+      <div class="content-wrap">
+        <div class="page-content">
+          <router-outlet />
+        </div>
+        @if (loader.visible()) {
+          <div class="ball-overlay" role="status" aria-label="Loading">
+            <div class="ball-wrap"><div class="shadow"></div><div class="ball"><i></i></div></div>
+            <span>Loading…</span>
+          </div>
+        }
       </div>
     </div>
   `
 })
 export class ShellComponent implements OnInit, OnDestroy {
+  loader = inject(LoaderService);
+  private router = inject(Router);
+  private navSub = this.router.events.subscribe(e => {
+    if (e instanceof NavigationStart) this.loader.navStart();
+    else if (e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError) this.loader.navEnd();
+  });
   isMobile = signal(window.innerWidth < 768);
   sidebarOpen = signal(window.innerWidth >= 768);
 

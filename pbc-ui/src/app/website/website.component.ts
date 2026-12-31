@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, HostListener, signal, computed, effect } from '@angular/core';
+import { warmUpApi } from '../core/warmup';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Title, Meta, DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -381,6 +382,7 @@ export class WebsiteComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(public auth: AuthService, private el: ElementRef<HTMLElement>,
               private title: Title, private meta: Meta, san: DomSanitizer) {
+    warmUpApi();
     // lock page scroll while the mobile menu is open
     effect(() => { document.body.style.overflow = this.menu() ? 'hidden' : ''; });
     this.mapUrl = san.bypassSecurityTrustResourceUrl(

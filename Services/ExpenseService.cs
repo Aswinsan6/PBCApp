@@ -68,6 +68,15 @@ public class ExpenseService(
         return ToResponse(expense);
     }
 
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var expense = await db.Expenses.Include(e => e.Bills).FirstOrDefaultAsync(e => e.Id == id);
+        if (expense == null) return false;
+        db.Expenses.Remove(expense);
+        await db.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<ExpenseResponse> ClaimAsync(ClaimExpenseRequest request, string userId)
     {
         var expense = new Expense

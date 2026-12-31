@@ -324,9 +324,12 @@ import { Expense, Tournament } from '../../models/models';
                   <th mat-header-cell *matHeaderCellDef></th>
                   <td mat-cell *matCellDef="let e">
                     <div class="flex gap-1">
-                      @if (auth.isManager() && !e.isPlayerClaim) {
+                      @if (auth.isManager()) {
                         <button mat-icon-button color="accent" (click)="editExpense(e)" matTooltip="Edit">
                           <mat-icon>edit</mat-icon>
+                        </button>
+                        <button mat-icon-button color="warn" (click)="deleteExpense(e)" matTooltip="Delete">
+                          <mat-icon>delete</mat-icon>
                         </button>
                       }
                       @if (auth.isManager() && e.isPlayerClaim && e.claimStatus === 'Pending') {
@@ -711,6 +714,14 @@ export class ExpensesComponent implements OnInit {
         this.load();
       },
       error: () => this.snack.open('Error rejecting claim', 'Close', {duration: 3000})
+    });
+  }
+
+  deleteExpense(e: Expense) {
+    if (!confirm(`Delete "${e.description}" (₹${e.amount})? This cannot be undone.`)) return;
+    this.api.deleteExpense(e.id).subscribe({
+      next: () => { this.snack.open('Expense deleted.', '', {duration: 2000}); this.load(); },
+      error: err => this.snack.open(err?.error?.message ?? 'Could not delete', 'Close', {duration: 3000})
     });
   }
 
