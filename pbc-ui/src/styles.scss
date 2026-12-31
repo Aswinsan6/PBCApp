@@ -56,3 +56,32 @@ mat-card { border-radius: 12px !important; }
 
 /* Responsive table wrapper */
 .overflow-x-auto { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ── Portal polish ─────────────────────────────────────────────── */
+:root { --pbc-orange: #f97316; --pbc-ink: #111827; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html { scroll-behavior: smooth; }
+
+/* every portal page fades/slides in on tab switch */
+app-shell .page-content > * { animation: pbcPage .38s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pbcPage { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* sidebar */
+app-shell .sidebar { background: linear-gradient(180deg, #0b1020 0%, #111827 55%, #1a1208 100%); }
+app-shell .sidebar .nav-item { border-radius: 10px; transition: background .2s, transform .2s, color .2s; }
+app-shell .sidebar .nav-item:hover { background: rgba(249,115,22,.14); color: #fff; transform: translateX(3px); }
+app-shell .sidebar .nav-item.active { background: linear-gradient(90deg, #f97316, #ea580c); color: #fff; box-shadow: 0 6px 16px rgba(249,115,22,.35); }
+app-shell .topbar { background: rgba(255,255,255,.88); backdrop-filter: blur(10px); position: relative; z-index: 5; }
+
+/* cards, tables, buttons, inputs */
+mat-card.mat-mdc-card { border: 1px solid #eef0f3; box-shadow: 0 1px 3px rgba(0,0,0,.06) !important; transition: box-shadow .25s, transform .25s; }
+mat-card.mat-mdc-card:hover { box-shadow: 0 8px 24px rgba(17,24,39,.09) !important; }
+table.mat-mdc-table { background: transparent; }
+.mat-mdc-header-row { background: #f9fafb; }
+.mat-mdc-header-cell { color: #6b7280 !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .05em; }
+.mat-mdc-row { transition: background .15s; }
+.mat-mdc-row:hover { background: #fff7ed; }
+.mat-mdc-unelevated-button, .mat-mdc-raised-button, .mat-mdc-outlined-button { border-radius: 10px !important; }
+h1 { letter-spacing: -.01em; }
+::selection { background: #fed7aa; }

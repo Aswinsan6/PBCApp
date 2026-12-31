@@ -17,7 +17,7 @@ import { SITE } from './site-content';
     <header class="nav" [class.scrolled]="scrolled()">
       <div class="wrap nav-in">
         <a class="brand" href="#top" (click)="go($event,'top')">
-          <img src="assets/images/Logopbc.jpeg" alt="PBC logo" class="brand-logo">
+          <img src="assets/images/Logopbc-sm.jpg" alt="PBC logo" class="brand-logo">
           <span><b>POLLACHI</b><small>BASKETBALL CLUB</small></span>
         </a>
 
@@ -60,7 +60,7 @@ import { SITE } from './site-content';
             </div>
             <div class="slide-art" aria-hidden="true" [class.none]="s.bg">
               @switch (s.art) {
-                @case ('logo') { <div class="logo-orb"><img src="assets/images/Logopbc.jpeg" alt=""></div> }
+                @case ('logo') { <div class="logo-orb"><img src="assets/images/Logopbc-sm.jpg" alt=""></div> }
                 @case ('jersey') { <div class="jersey-crop float"></div> }
                 @case ('court') {
                   <svg viewBox="0 0 300 300" class="court">
@@ -95,7 +95,7 @@ import { SITE } from './site-content';
       <div class="wrap about-grid">
         <div class="reveal about-art">
           <div class="jersey-crop"></div>
-          <div class="badge-float"><img src="assets/images/Logopbc.jpeg" alt="PBC badge"></div>
+          <div class="badge-float"><img src="assets/images/Logopbc-sm.jpg" alt="PBC badge"></div>
         </div>
         <div class="reveal">
           <span class="kicker">About the club</span>
@@ -323,7 +323,7 @@ import { SITE } from './site-content';
     <footer class="foot">
       <div class="wrap foot-in">
         <div class="foot-brand">
-          <img src="assets/images/Logopbc.jpeg" alt="PBC" class="brand-logo">
+          <img src="assets/images/Logopbc-sm.jpg" alt="PBC" class="brand-logo">
           <div><b>Pollachi Basketball Club</b><small>{{site.tagline}}</small></div>
         </div>
         <nav class="foot-links">

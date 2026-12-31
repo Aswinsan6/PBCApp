@@ -32,13 +32,13 @@ export const SITE = {
     { eyebrow: 'Pollachi Basketball Club', title: 'PLAY. UNITE. RISE.', text: 'A home for every hooper in Pollachi — from first dribble to tournament night.',
       cta: { label: 'Join the Club', link: '/register' }, cta2: { label: 'Explore', link: '#about' }, art: 'logo', bg: '' },
     { eyebrow: 'Built in Pollachi', title: 'PLAYED WITH HEART.', text: 'Discipline on the court, brotherhood off it. This is where a city learns to love the game.',
-      cta: { label: 'Our Programs', link: '#programs' }, cta2: { label: 'Meet the Team', link: '#team' }, art: 'ball', bg: 'assets/images/gallery/navy-team.jpg' },
+      cta: { label: 'Our Programs', link: '#programs' }, cta2: { label: 'Meet the Team', link: '#team' }, art: 'ball', bg: 'assets/images/gallery/navy-team-hero.jpg' },
     { eyebrow: 'Train like a champion', title: 'EARN EVERY POINT.', text: 'Structured practice, real coaching and match-day experience that turns potential into performance.',
-      cta: { label: 'See Training', link: '#programs' }, cta2: { label: 'Get in Touch', link: '#contact' }, art: 'court', bg: 'assets/images/gallery/polo-team.jpg' },
+      cta: { label: 'See Training', link: '#programs' }, cta2: { label: 'Get in Touch', link: '#contact' }, art: 'court', bg: 'assets/images/gallery/polo-team-hero.jpg' },
     { eyebrow: 'Wear the colours', title: 'THE PBC JERSEY.', text: 'Crimson, orange and white — the colours of a club that plays together and rises together.',
       cta: { label: 'Join the Club', link: '/register' }, cta2: { label: 'Gallery', link: '#gallery' }, art: 'jersey', bg: '' },
     { eyebrow: "Ramsun's Trophy · November 2026", title: 'RUNNERS-UP. RISING.', text: 'A 2nd-prize finish at a state-level tournament — proof of what a Pollachi team can do when it plays as one.',
-      cta: { label: 'Our Story', link: '#highlights' }, cta2: { label: 'Gallery', link: '#gallery' }, art: 'none', bg: 'assets/images/gallery/ramsun-stage.jpg' }
+      cta: { label: 'Our Story', link: '#highlights' }, cta2: { label: 'Gallery', link: '#gallery' }, art: 'none', bg: 'assets/images/gallery/ramsun-stage-hero.jpg' }
   ],
 
   about: {

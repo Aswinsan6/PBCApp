@@ -316,3 +316,11 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } .reveal { opacity: 1; transform: none; } }
 }
+
+/* scroll progress bar (pure CSS; progressive enhancement) */
+.pbcsite::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, #fbbf24, #f97316, #dc2626); pointer-events: none; }
+@supports (animation-timeline: scroll()) { .pbcsite::before { animation: pbcprog linear both; animation-timeline: scroll(root); } }
+@keyframes pbcprog { to { transform: scaleX(1); } }
+
+
