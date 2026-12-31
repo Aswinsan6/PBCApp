@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
+import { from, mergeMap, lastValueFrom, tap, catchError, EMPTY } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -17,6 +18,21 @@ import { GalleryPhoto, Tournament } from '../../models/models';
   standalone: true,
   imports: [CommonModule, FormsModule, MatCardModule, MatButtonModule, MatIconModule,
     MatProgressSpinnerModule, MatSnackBarModule, MatTooltipModule],
+  styles: [`
+    .lb { position: fixed; inset: 0; z-index: 2000; background: rgba(5,6,10,.96); display: flex; flex-direction: column; animation: lbin .18s ease; }
+    @keyframes lbin { from { opacity: 0; } to { opacity: 1; } }
+    .lb-top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 10px 14px; color: #fff; font-size: 14px; background: linear-gradient(rgba(0,0,0,.6), transparent); }
+    .sp { flex: 1; }
+    .lb-btn { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255,255,255,.12); color: #fff; text-decoration: none; }
+    .lb-btn:hover, .lb-nav:hover { background: rgba(249,115,22,.85); }
+    .lb-nav { position: absolute; top: 50%; z-index: 3; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer; color: #fff; background: rgba(255,255,255,.14); display: grid; place-items: center; }
+    .lb-nav.l { left: 14px; } .lb-nav.r { right: 14px; }
+    .lb-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 56px 12px 70px; }
+    .lb-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 50px rgba(0,0,0,.6); }
+    .lb-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 18px; text-align: center; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.7)); font-size: 14px; }
+    .lb-cap span { display: block; font-size: 12px; color: #fdba74; margin-top: 2px; }
+    @media (max-width: 640px) { .lb-nav { width: 40px; height: 40px; } .lb-nav.l { left: 6px; } .lb-nav.r { right: 6px; } }
+  `],
   template: `
     <div class="space-y-4">
 
@@ -55,7 +71,7 @@ import { GalleryPhoto, Tournament } from '../../models/models';
             </div>
             <div class="flex gap-2 items-center col-span-full">
               <button mat-flat-button color="primary" (click)="upload()" [disabled]="!selectedFiles.length || uploading">
-                <mat-icon>upload</mat-icon> {{ uploading ? 'Uploading...' : 'Upload' }}
+                <mat-icon>upload</mat-icon> {{ uploading ? ('Uploading ' + progress + '%') : 'Upload' }}
               </button>
               <button mat-stroked-button type="button" (click)="cancelUpload()" [disabled]="uploading">Cancel</button>
             </div>
@@ -119,19 +135,28 @@ import { GalleryPhoto, Tournament } from '../../models/models';
     </div>
 
     <!-- Lightbox -->
-    @if (lightboxIndex !== null && photos[lightboxIndex]) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(0,0,0,.9)" (click)="close()">
-        <button mat-icon-button class="absolute top-3 right-3" style="color:white" (click)="close()"><mat-icon>close</mat-icon></button>
-        @if (photos.length > 1) {
-          <button mat-icon-button class="absolute left-2" style="color:white" (click)="step(-1); $event.stopPropagation()"><mat-icon>chevron_left</mat-icon></button>
-          <button mat-icon-button class="absolute right-2" style="color:white" (click)="step(1); $event.stopPropagation()"><mat-icon>chevron_right</mat-icon></button>
-        }
-        <div class="max-w-full px-12 text-center" (click)="$event.stopPropagation()">
+    @if (lightboxIndex !== null && photos[lightboxIndex]; as _) {
+      <div class="lb" (click)="close()" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
+        <div class="lb-top" (click)="$event.stopPropagation()">
+          <span>{{lightboxIndex + 1}} / {{photos.length}}</span>
+          <span class="sp"></span>
           @if (urls[photos[lightboxIndex].id]) {
-            <img [src]="urls[photos[lightboxIndex].id]" [alt]="photos[lightboxIndex].caption || ''" style="max-height:80vh;max-width:100%;margin:0 auto;object-fit:contain">
+            <a class="lb-btn" [href]="urls[photos[lightboxIndex].id]" [download]="photos[lightboxIndex].fileName" title="Download" (click)="$event.stopPropagation()"><mat-icon>download</mat-icon></a>
           }
-          <div class="mt-2 text-white text-sm">{{photos[lightboxIndex].caption}}</div>
-          <div class="text-gray-400 text-xs">{{lightboxIndex + 1}} / {{photos.length}}</div>
+          <button class="lb-btn" (click)="close()" title="Close (Esc)"><mat-icon>close</mat-icon></button>
+        </div>
+        @if (photos.length > 1) {
+          <button class="lb-nav l" (click)="step(-1); $event.stopPropagation()" title="Previous"><mat-icon>chevron_left</mat-icon></button>
+          <button class="lb-nav r" (click)="step(1); $event.stopPropagation()" title="Next"><mat-icon>chevron_right</mat-icon></button>
+        }
+        <div class="lb-stage" (click)="close()">
+          @if (urls[photos[lightboxIndex].id]) {
+            <img [src]="urls[photos[lightboxIndex].id]" [alt]="photos[lightboxIndex].caption || ''" (click)="$event.stopPropagation()">
+          } @else { <mat-spinner diameter="40" /> }
+        </div>
+        <div class="lb-cap" (click)="$event.stopPropagation()">
+          @if (photos[lightboxIndex].caption) { <b>{{photos[lightboxIndex].caption}}</b> }
+          @if (photos[lightboxIndex].tournamentName) { <span>{{photos[lightboxIndex].tournamentName}}</span> }
         </div>
       </div>
     }
@@ -144,6 +169,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
   loading = true;
   showUpload = false;
   uploading = false;
+  progress = 0;
   selectedFiles: File[] = [];
   caption = '';
   uploadTournamentId: number | null = null;
@@ -177,18 +203,17 @@ export class GalleryComponent implements OnInit, OnDestroy {
         this.photos = list;
         this.loading = false;
         this.cdr.detectChanges();
-        list.forEach(p => this.loadImage(p.id));
+        from(list).pipe(mergeMap(p => this.loadImage(p.id), 6)).subscribe();
       },
       error: () => { this.loading = false; this.cdr.detectChanges(); }
     });
   }
 
   private loadImage(id: number) {
-    if (this.urls[id]) return;
-    this.api.getGalleryFile(id).subscribe({
-      next: blob => { this.urls[id] = URL.createObjectURL(blob); this.cdr.detectChanges(); },
-      error: () => { /* leave the spinner; the photo may have been deleted */ }
-    });
+    if (this.urls[id]) return from([null]);
+    return this.api.getGalleryFile(id).pipe(
+      tap(blob => { this.urls[id] = URL.createObjectURL(blob); this.cdr.detectChanges(); }),
+      catchError(() => EMPTY));
   }
 
   onFilter(id: number | null) {
@@ -208,20 +233,22 @@ export class GalleryComponent implements OnInit, OnDestroy {
     this.uploadTournamentId = null;
   }
 
-  /** Shrink big phone photos before upload (max 1600px, JPEG) so uploads are fast and storage stays small. */
+  /** Shrink big phone photos before upload (max 1800px, JPEG) so uploads are fast and storage stays small. */
   private async compress(file: File): Promise<File> {
     if (file.type === 'image/gif' || file.type === 'image/svg+xml') return file;
     try {
-      const bmp = await createImageBitmap(file);
-      const max = 1600;
+      const max = 1800;
+      let bmp = await createImageBitmap(file);
       const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
-      if (scale === 1 && file.size < 1.5 * 1024 * 1024) { bmp.close(); return file; }
+      if (scale === 1 && file.size < 1.2 * 1024 * 1024) { bmp.close(); return file; }
+      const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
       const canvas = document.createElement('canvas');
-      canvas.width = Math.round(bmp.width * scale);
-      canvas.height = Math.round(bmp.height * scale);
-      canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d')!;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bmp, 0, 0, w, h);
       bmp.close();
-      const blob: Blob | null = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.85));
+      const blob: Blob | null = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.84));
       if (!blob || blob.size >= file.size) return file;
       return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
     } catch {
@@ -229,24 +256,33 @@ export class GalleryComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Compress in parallel, then upload small batches 3 at a time — much faster than one giant request. */
   async upload() {
     if (this.uploading || !this.selectedFiles.length) return;
-    this.uploading = true;
+    this.uploading = true; this.progress = 0;
     this.cdr.detectChanges();
-    const files = await Promise.all(this.selectedFiles.map(f => this.compress(f)));
-    this.api.uploadGallery(files, this.caption.trim(), this.uploadTournamentId).subscribe({
-      next: () => {
-        this.uploading = false;
-        this.snack.open(`${files.length} photo(s) uploaded!`, '', { duration: 2500 });
-        this.cancelUpload();
-        this.load();
-      },
-      error: err => {
-        this.uploading = false;
-        this.cdr.detectChanges();
-        this.snack.open(describeError(err, 'Error uploading photos'), 'Close', { duration: 10000 });
-      }
-    });
+    const total = this.selectedFiles.length;
+    let done = 0;
+    const bump = (n: number) => { done += n; this.progress = Math.min(100, Math.round(done * 100 / (total * 2))); this.cdr.detectChanges(); };
+    try {
+      const files: File[] = new Array(total);
+      await lastValueFrom(from(this.selectedFiles.map((f, i) => ({ f, i }))).pipe(
+        mergeMap(async ({ f, i }) => { files[i] = await this.compress(f); bump(1); }, 4)));
+      const batches: File[][] = [];
+      for (let i = 0; i < files.length; i += 4) batches.push(files.slice(i, i + 4));
+      await lastValueFrom(from(batches).pipe(
+        mergeMap(b => this.api.uploadGallery(b, this.caption.trim(), this.uploadTournamentId).pipe(tap(() => bump(b.length))), 3)),
+        { defaultValue: null });
+      this.uploading = false;
+      this.snack.open(`${total} photo(s) uploaded!`, '', { duration: 2500 });
+      this.cancelUpload();
+      this.load();
+    } catch (err) {
+      this.uploading = false;
+      this.cdr.detectChanges();
+      this.snack.open(describeError(err, 'Error uploading photos'), 'Close', { duration: 10000 });
+      this.load();
+    }
   }
 
   remove(p: GalleryPhoto) {
@@ -259,6 +295,15 @@ export class GalleryComponent implements OnInit, OnDestroy {
       },
       error: () => this.snack.open('Error deleting photo', 'Close', { duration: 3000 })
     });
+  }
+
+  private tx = 0;
+  touchStart(e: TouchEvent) { this.tx = e.changedTouches[0].clientX; }
+  touchEnd(e: TouchEvent) { const d = e.changedTouches[0].clientX - this.tx; if (Math.abs(d) > 60) this.step(d < 0 ? 1 : -1); }
+  @HostListener('document:keydown', ['$event'])
+  onKey(e: KeyboardEvent) {
+    if (this.lightboxIndex === null) return;
+    if (e.key === 'Escape') this.close(); else if (e.key === 'ArrowRight') this.step(1); else if (e.key === 'ArrowLeft') this.step(-1);
   }
 
   open(i: number) { this.lightboxIndex = i; }
