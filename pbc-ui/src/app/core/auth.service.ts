@@ -1,6 +1,7 @@
 import { Injectable, signal, computed, NgZone } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ApiResponse, AuthResponse, LoginRequest } from '../models/models';
@@ -9,6 +10,7 @@ import { ApiResponse, AuthResponse, LoginRequest } from '../models/models';
 export class AuthService {
   private readonly TOKEN_KEY = 'pbc_token';
   private readonly USER_KEY = 'pbc_user';
+  private readonly ACTIVITY_KEY = 'pbc_last_activity';
 
   private _user = signal<AuthResponse | null>(this.loadUser());
   user = this._user.asReadonly();
@@ -23,7 +25,6 @@ export class AuthService {
   static readonly IDLE_LIMIT_MIN = 30;
   /** Warn this many seconds before the idle logout. */
   static readonly WARN_SECONDS = 60;
-  private readonly ACTIVITY_KEY = 'pbc_last_activity';
 
   /** Seconds left before auto-logout, only set while the warning should be shown. */
   sessionWarning = signal<number | null>(null);
@@ -34,7 +35,7 @@ export class AuthService {
   private lastRefreshTry = 0;
   private listening = false;
 
-  constructor(private http: HttpClient, private router: Router, private zone: NgZone) {}
+  constructor(private http: HttpClient, private router: Router, private zone: NgZone, private snack: MatSnackBar) {}
 
   // ── session / idle timeout ───────────────────────────────────────────────
   startSessionWatch() {
@@ -107,6 +108,7 @@ export class AuthService {
   expire(message: string) {
     try { sessionStorage.setItem('pbc_logout_reason', message); } catch {}
     this.logout();
+    this.zone.run(() => this.snack.open(message, 'OK', { duration: 8000, panelClass: 'session-snack' }));
   }
 
   login(request: LoginRequest) {
@@ -152,7 +154,15 @@ export class AuthService {
   private loadUser(): AuthResponse | null {
     try {
       const raw = localStorage.getItem(this.USER_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      // Returning after being away longer than the idle limit → sign out with a message.
+      const last = Number(localStorage.getItem(this.ACTIVITY_KEY));
+      if (last && Date.now() - last > AuthService.IDLE_LIMIT_MIN * 60_000) {
+        localStorage.removeItem(this.USER_KEY); localStorage.removeItem(this.TOKEN_KEY); localStorage.removeItem(this.ACTIVITY_KEY);
+        try { sessionStorage.setItem('pbc_logout_reason', 'You were signed out after a period of inactivity.'); } catch {}
+        return null;
+      }
+      return JSON.parse(raw);
     } catch { return null; }
   }
 }
